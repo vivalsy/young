@@ -1,7 +1,12 @@
 import React from 'react';
 import './Header.css';
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  currentView: 'table' | 'registration';
+  onBackToTable: () => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ currentView, onBackToTable }) => {
   return (
     <header className="header">
       <div className="header-content">
@@ -18,6 +23,16 @@ const Header: React.FC = () => {
           </p>
         </div>
         
+        <div className="header-right">
+          {currentView === 'registration' && (
+            <button 
+              className="header-button secondary"
+              onClick={onBackToTable}
+            >
+              목록으로 돌아가기
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

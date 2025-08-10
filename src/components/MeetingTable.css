@@ -39,20 +39,6 @@
   background-color: rgba(153, 0, 51, 0.05);
 }
 
-.checkbox-header,
-.checkbox-cell {
-  width: 40px;
-  text-align: center;
-}
-
-.checkbox-header input[type="checkbox"],
-.checkbox-cell input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-  accent-color: #990033;
-}
-
 .meeting-name {
   font-weight: 600;
   color: #000000;
@@ -62,29 +48,18 @@
 
 .meeting-name-container {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .meeting-name-container span {
   flex: 1;
 }
 
-.meeting-name-clickable {
-  cursor: pointer;
-  color: #990033;
-  text-decoration: none;
-  transition: all 0.2s;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.meeting-name-clickable:hover {
-  background-color: rgba(153, 0, 51, 0.1);
-  color: #800029;
-  text-decoration: underline;
+.meeting-name-text {
+  color: #000000;
+  font-weight: 600;
 }
 
 .live-recording-icon {
@@ -166,7 +141,6 @@
 
 .meeting-organizer {
   color: #000000;
-  font-weight: 500;
   max-width: 120px;
   text-align: center;
 }
@@ -389,6 +363,7 @@
 /* 회의록 상태 표시 */
 .minutes-writing {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -400,10 +375,25 @@
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  min-height: 20px;
 }
 
 .minutes-writing i {
   font-size: 14px;
+}
+
+
+
+.modifications-notice {
+  font-size: 11px;
+  color: #dc3545;
+  margin-top: 4px;
+  font-weight: bold;
+  background: rgba(220, 53, 69, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  text-align: center;
 }
 
 .minutes-file {
@@ -481,58 +471,135 @@
 }
 
 .distribute-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background: linear-gradient(135deg, #28a745, #20c997);
+  background: linear-gradient(135deg, #990033, #B30040);
   color: white;
   border: none;
-  border-radius: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(153, 0, 51, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  min-width: 80px;
+  margin: 0 auto;
 }
 
 .distribute-btn:hover {
-  background: linear-gradient(135deg, #218838, #1e7e34);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+  background: linear-gradient(135deg, #800029, #990033);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(153, 0, 51, 0.4);
 }
 
 .distribute-btn.distributed {
-  background: linear-gradient(135deg, #6c757d, #5a6268);
-  cursor: not-allowed;
-  opacity: 0.8;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  cursor: default;
 }
 
 .distribute-btn.distributed:hover {
-  background: linear-gradient(135deg, #6c757d, #5a6268);
+  background: linear-gradient(135deg, #28a745, #20c997);
   transform: none;
-  box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+  box-shadow: 0 2px 8px rgba(153, 0, 51, 0.3);
 }
 
 .distribute-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 .distribute-btn i {
-  font-size: 12px;
-}
-
-.no-distribute {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ccc;
   font-size: 14px;
 }
 
-.no-distribute span {
+.no-distribute {
   color: #999;
-  font-style: italic;
+  font-size: 12px;
+  padding: 8px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-distribute span {
+  opacity: 0.5;
+}
+
+/* 수정 버튼 스타일 */
+.meeting-edit {
+  text-align: center;
+}
+
+.edit-btn {
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+
+.edit-btn:hover {
+  background: linear-gradient(135deg, #0056b3, #004085);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+}
+
+.edit-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.edit-btn i {
+  font-size: 14px;
+}
+
+/* 삭제 버튼 스타일 */
+.meeting-delete {
+  text-align: center;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-btn:hover {
+  background: linear-gradient(135deg, #c82333, #a71e2a);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+.delete-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+.delete-btn i {
+  font-size: 14px;
 } 

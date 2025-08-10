@@ -9,6 +9,7 @@ interface TimePickerProps {
   error?: boolean;
   minTime?: string;
   maxTime?: string;
+  use24Hour?: boolean;
 }
 
 const TimePicker: React.FC<TimePickerProps> = ({
@@ -18,7 +19,8 @@ const TimePicker: React.FC<TimePickerProps> = ({
   className = "",
   error = false,
   minTime,
-  maxTime
+  maxTime,
+  use24Hour = false
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState<string>(value || '');
@@ -42,16 +44,16 @@ const TimePicker: React.FC<TimePickerProps> = ({
     };
   }, [isOpen]);
 
-  // 10분 단위 시간 옵션 생성 (00:00 ~ 23:50)
+  // 10분 단위 시간 옵션 생성 (07:00 ~ 19:00)
   const generateTimeOptions = () => {
     const options = [];
-    for (let hour = 0; hour < 24; hour++) {
+    for (let hour = 7; hour <= 19; hour++) {
       for (let minute = 0; minute < 60; minute += 10) {
         const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
         
         // minTime, maxTime 제약 조건 적용
-        if (minTime && timeString <= minTime) continue;
-        if (maxTime && timeString >= maxTime) continue;
+        if (minTime && timeString < minTime) continue;
+        if (maxTime && timeString > maxTime) continue;
         
         options.push(timeString);
       }
@@ -63,9 +65,14 @@ const TimePicker: React.FC<TimePickerProps> = ({
     if (!time) return '';
     const [hour, minute] = time.split(':');
     const hourNum = parseInt(hour);
-    const ampm = hourNum >= 12 ? '오후' : '오전';
-    const displayHour = hourNum === 0 ? 12 : hourNum > 12 ? hourNum - 12 : hourNum;
-    return `${ampm} ${displayHour}:${minute}`;
+    
+    if (use24Hour) {
+      return `${hour}:${minute}`;
+    } else {
+      const ampm = hourNum >= 12 ? '오후' : '오전';
+      const displayHour = hourNum === 0 ? 12 : hourNum > 12 ? hourNum - 12 : hourNum;
+      return `${ampm} ${displayHour}:${minute}`;
+    }
   };
 
   const handleTimeSelect = (time: string) => {
@@ -124,30 +131,44 @@ const TimePicker: React.FC<TimePickerProps> = ({
             <button 
               className="btn btn-secondary btn-sm"
               onClick={() => selectQuickTime(9, 0)}
-              title="오전 9:00"
+              title={use24Hour ? "09:00" : "오전 9:00"}
             >
-              오전 9:00
+              {use24Hour ? "09:00" : "오전 9:00"}
             </button>
             <button 
               className="btn btn-secondary btn-sm"
               onClick={() => selectQuickTime(10, 0)}
-              title="오전 10:00"
+              title={use24Hour ? "10:00" : "오전 10:00"}
             >
-              오전 10:00
+              {use24Hour ? "10:00" : "오전 10:00"}
             </button>
             <button 
               className="btn btn-secondary btn-sm"
               onClick={() => selectQuickTime(14, 0)}
-              title="오후 2:00"
+              title={use24Hour ? "14:00" : "오후 2:00"}
             >
-              오후 2:00
+              {use24Hour ? "14:00" : "오후 2:00"}
             </button>
             <button 
               className="btn btn-secondary btn-sm"
               onClick={() => selectQuickTime(15, 0)}
-              title="오후 3:00"
+              title={use24Hour ? "15:00" : "오후 3:00"}
             >
-              오후 3:00
+              {use24Hour ? "15:00" : "오후 3:00"}
+            </button>
+            <button 
+              className="btn btn-secondary btn-sm"
+              onClick={() => selectQuickTime(16, 0)}
+              title={use24Hour ? "16:00" : "오후 4:00"}
+            >
+              {use24Hour ? "16:00" : "오후 4:00"}
+            </button>
+            <button 
+              className="btn btn-secondary btn-sm"
+              onClick={() => selectQuickTime(17, 0)}
+              title={use24Hour ? "17:00" : "오후 5:00"}
+            >
+              {use24Hour ? "17:00" : "오후 5:00"}
             </button>
           </div>
           

@@ -1,4 +1,121 @@
 .app {
   min-height: 100vh;
   background-color: #F0ECE4;
+}
+
+/* 모달 스타일 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+}
+
+.modal-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* 초기 데이터 모달 스타일 */
+.initial-data-modal {
+  max-width: 500px;
+}
+
+.initial-data-modal .modal-header {
+  background: linear-gradient(135deg, #990033, #B30040);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 20px 24px;
+}
+
+.initial-data-modal .modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.initial-data-modal .modal-body {
+  padding: 24px;
+}
+
+.initial-data-modal .modal-body p {
+  margin-bottom: 16px;
+  color: #333;
+  line-height: 1.6;
+}
+
+.sample-data-preview {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.sample-data-preview h4 {
+  margin: 0 0 12px 0;
+  color: #2C3E50;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sample-data-preview ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #555;
+}
+
+.sample-data-preview li {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #E5E5E5;
+  background: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+}
+
+.modal-footer .btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.modal-footer .btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.modal-footer .btn-secondary:hover {
+  background: #5a6268;
+}
+
+.modal-footer .btn-primary {
+  background: #990033;
+  color: white;
+}
+
+.modal-footer .btn-primary:hover {
+  background: #B30040;
 } 

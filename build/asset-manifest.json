@@ -1,19 +1,19 @@
 {
   "files": {
-    "main.css": "/Maestro_AIMM/static/css/main.0dfa8026.css",
-    "main.js": "/Maestro_AIMM/static/js/main.4139683a.js",
-    "static/js/239.8e3ad246.chunk.js": "/Maestro_AIMM/static/js/239.8e3ad246.chunk.js",
-    "static/js/977.8de17932.chunk.js": "/Maestro_AIMM/static/js/977.8de17932.chunk.js",
-    "static/js/732.517218f7.chunk.js": "/Maestro_AIMM/static/js/732.517218f7.chunk.js",
-    "index.html": "/Maestro_AIMM/index.html",
-    "main.0dfa8026.css.map": "/Maestro_AIMM/static/css/main.0dfa8026.css.map",
-    "main.4139683a.js.map": "/Maestro_AIMM/static/js/main.4139683a.js.map",
-    "239.8e3ad246.chunk.js.map": "/Maestro_AIMM/static/js/239.8e3ad246.chunk.js.map",
-    "977.8de17932.chunk.js.map": "/Maestro_AIMM/static/js/977.8de17932.chunk.js.map",
-    "732.517218f7.chunk.js.map": "/Maestro_AIMM/static/js/732.517218f7.chunk.js.map"
+    "main.css": "./static/css/main.31f989c9.css",
+    "main.js": "./static/js/main.955efd5a.js",
+    "static/js/239.be153240.chunk.js": "./static/js/239.be153240.chunk.js",
+    "static/js/977.6808a83a.chunk.js": "./static/js/977.6808a83a.chunk.js",
+    "static/js/455.58bb9871.chunk.js": "./static/js/455.58bb9871.chunk.js",
+    "index.html": "./index.html",
+    "main.31f989c9.css.map": "./static/css/main.31f989c9.css.map",
+    "main.955efd5a.js.map": "./static/js/main.955efd5a.js.map",
+    "239.be153240.chunk.js.map": "./static/js/239.be153240.chunk.js.map",
+    "977.6808a83a.chunk.js.map": "./static/js/977.6808a83a.chunk.js.map",
+    "455.58bb9871.chunk.js.map": "./static/js/455.58bb9871.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.0dfa8026.css",
-    "static/js/main.4139683a.js"
+    "static/css/main.31f989c9.css",
+    "static/js/main.955efd5a.js"
   ]
 }

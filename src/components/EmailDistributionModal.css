@@ -39,7 +39,7 @@
   align-items: center;
   padding: 20px 24px;
   border-bottom: 1px solid #e0e0e0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #A50034, #FD312E);
   color: white;
   border-radius: 12px 12px 0 0;
 }
@@ -72,9 +72,9 @@
 .meeting-info {
   margin-bottom: 24px;
   padding: 16px;
-  background-color: #f8f9fa;
+  background-color: white;
   border-radius: 8px;
-  border-left: 4px solid #667eea;
+  border: 1px solid #dee2e6;
 }
 
 .meeting-info h3 {
@@ -87,6 +87,17 @@
   margin: 4px 0;
   color: #555;
   font-size: 0.9rem;
+  position: relative;
+  padding-left: 16px;
+}
+
+.meeting-details p::before {
+  content: "•";
+  color: #000000;
+  font-weight: bold;
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
 .meeting-details strong {
@@ -130,25 +141,69 @@
 .recipient-input {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
 .recipient-input input {
   flex: 1;
+  transition: all 0.3s ease;
+}
+
+.recipient-input input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.recipient-input input::placeholder {
+  color: #999;
+  font-style: italic;
+  transition: color 0.3s ease;
+}
+
+.recipient-input input:focus::placeholder {
+  color: #667eea;
+  opacity: 0.7;
+}
+
+/* Enter 키 입력 시 시각적 피드백 */
+.recipient-input input:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
 }
 
 .add-recipient-btn {
-  background: #667eea;
-  color: white;
-  border: none;
+  background: white;
+  color: #333;
+  border: 2px solid #dee2e6;
+  padding: 8px 12px;
   border-radius: 6px;
-  padding: 12px 16px;
   cursor: pointer;
-  transition: background-color 0.2s;
   font-size: 0.9rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  position: relative;
 }
 
 .add-recipient-btn:hover {
-  background: #5a6fd8;
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.add-recipient-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Enter 키 입력 시 버튼 강조 효과 */
+.recipient-input input:focus + .add-recipient-btn {
+  border-color: #667eea;
+  background: #f0f4ff;
+  color: #667eea;
 }
 
 .recipients-list {
@@ -156,6 +211,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
+  min-height: 32px;
 }
 
 .recipient-tag {
@@ -168,6 +224,26 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 500;
+  animation: tagSlideIn 0.3s ease-out;
+  transition: all 0.2s ease;
+  border: 1px solid #bbdefb;
+}
+
+.recipient-tag:hover {
+  background: #bbdefb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.2);
+}
+
+@keyframes tagSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .recipient-tag button {
@@ -178,11 +254,21 @@
   padding: 2px;
   border-radius: 50%;
   font-size: 0.7rem;
-  transition: background-color 0.2s;
+  transition: all 0.2s ease;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .recipient-tag button:hover {
-  background-color: rgba(25, 118, 210, 0.1);
+  background-color: rgba(25, 118, 210, 0.2);
+  transform: scale(1.1);
+}
+
+.recipient-tag button:active {
+  transform: scale(0.95);
 }
 
 .checkbox-label {
@@ -200,6 +286,97 @@
   margin: 0;
 }
 
+.attachment-status {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: #666;
+  font-style: italic;
+}
+
+.file-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.file-input-button {
+  background: white;
+  color: #333;
+  border: 2px solid #dee2e6;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.file-input-button:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.file-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+  flex: 1;
+}
+
+.file-name i {
+  color: #667eea;
+}
+
+.remove-file-btn {
+  background: none;
+  border: none;
+  color: #dc3545;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  font-size: 0.8rem;
+}
+
+.remove-file-btn:hover {
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
 .email-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -211,27 +388,31 @@
 }
 
 .cancel-button {
-  background: #6c757d;
-  color: white;
-  border: none;
+  background: white;
+  color: #6c757d;
+  border: 2px solid #dee2e6;
+  padding: 10px 20px;
   border-radius: 6px;
-  padding: 12px 24px;
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
 }
 
 .cancel-button:hover {
-  background: #5a6268;
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  color: #495057;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .send-button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
+  background: white;
+  color: #000000;
+  border: 2px solid #dee2e6;
+  padding: 10px 20px;
   border-radius: 6px;
-  padding: 12px 24px;
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;
@@ -242,8 +423,11 @@
 }
 
 .send-button:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  color: #000000;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .send-button i {
@@ -255,24 +439,399 @@
   .email-modal {
     width: 95%;
     margin: 20px;
+    max-height: 95vh;
   }
-  
+
   .email-modal-header {
     padding: 16px 20px;
   }
-  
+
   .email-modal-content {
     padding: 20px;
   }
-  
+
   .email-modal-footer {
     padding: 16px 20px;
     flex-direction: column;
+    gap: 12px;
   }
-  
+
   .cancel-button,
   .send-button {
     width: 100%;
-    justify-content: center;
+    padding: 14px;
   }
+
+  .recipient-input {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .recipient-input input {
+    width: 100%;
+    order: 1;
+  }
+
+  .add-recipient-btn,
+  .address-book-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .recipients-list {
+    margin-top: 12px;
+  }
+
+  .recipient-tag {
+    width: 100%;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+} 
+
+/* 주소록 버튼 */
+.address-book-btn {
+  background: white;
+  color: #333;
+  border: 2px solid #dee2e6;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.address-book-btn:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.address-book-btn i {
+  font-size: 0.8rem;
+}
+
+/* 주소록 모달 오버레이 */
+.address-book-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+/* 주소록 모달 */
+.address-book-modal {
+  background: #f8f9fa;
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+/* 주소록 헤더 */
+.address-book-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #dee2e6;
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+}
+
+.address-book-header h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+/* 주소록 내용 */
+.address-book-content {
+  padding: 20px;
+}
+
+/* 검색 컨테이너 */
+.search-container {
+  margin-bottom: 20px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  font-size: 1rem;
+  background-color: white;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #6c757d;
+  box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.1);
+}
+
+/* 연락처 목록 */
+.contacts-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background-color: white;
+}
+
+.contact-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f3f4;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.contact-item:last-child {
+  border-bottom: none;
+}
+
+.contact-item:hover {
+  background-color: #f8f9fa;
+}
+
+.contact-item.selected {
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196f3;
+}
+
+.contact-info {
+  flex: 1;
+}
+
+.contact-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.contact-email {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.contact-department {
+  color: #888;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.contact-checkbox {
+  margin-left: 16px;
+}
+
+.contact-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* 주소록 푸터 */
+.address-book-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+}
+
+.add-button {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.add-button:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.add-button i {
+  font-size: 0.8rem;
+} 
+
+/* 회의록 배포 미리보기 모달 */
+.preview-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+}
+
+.preview-modal {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+.preview-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e0e0e0;
+  background: linear-gradient(135deg, #A50034, #FD312E);
+  color: white;
+  border-radius: 12px 12px 0 0;
+}
+
+.preview-modal-header h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.preview-modal-content {
+  padding: 24px;
+}
+
+.preview-modal-content h4 {
+  margin: 16px 0 8px 0;
+  color: #333;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.preview-modal-content h4:first-child {
+  margin-top: 0;
+}
+
+.preview-modal-content p {
+  margin: 16px 0 8px 0;
+  color: #555;
+  font-weight: 600;
+}
+
+.preview-message {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 8px 0 16px 0;
+  color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.preview-modal-content ul {
+  margin: 8px 0 16px 0;
+  padding-left: 20px;
+}
+
+.preview-modal-content li {
+  color: #333;
+  margin: 4px 0;
+}
+
+.preview-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+  border-radius: 0 0 12px 12px;
+} 
+
+/* 인라인 회의 정보 스타일 */
+.meeting-info-inline {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.meeting-info-inline p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #495057;
+}
+
+.meeting-info-inline p:first-child {
+  margin-top: 0;
+}
+
+.meeting-info-inline p:last-child {
+  margin-bottom: 0;
+}
+
+/* 미리보기 모달의 회의 정보 스타일 */
+.preview-meeting-info {
+  margin: 16px 0;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.preview-meeting-info p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #495057;
+}
+
+.preview-meeting-info p:first-child {
+  margin-top: 0;
+}
+
+.preview-meeting-info p:last-child {
+  margin-bottom: 0;
 } 

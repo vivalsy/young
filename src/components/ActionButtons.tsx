@@ -25,7 +25,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
       <div className="action-buttons">
         <button onClick={onNewMeeting} className="action-button new-meeting">
           <i className="fas fa-plus"></i>
-          <span>회의 등록 / 기록</span>
+          <span>회의등록 / 운영</span>
         </button>
         <SearchBar onSearch={onSearch} />
       </div>

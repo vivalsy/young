@@ -4,25 +4,25 @@ import './MeetingTable.css';
 
 interface MeetingTableProps {
   meetings: Meeting[];
-  selectedMeetings: string[];
-  onMeetingSelect: (meetingId: string, isSelected: boolean) => void;
   onWebexJoin: (meeting: Meeting) => void;
   onMinutesAction: (meeting: Meeting) => void;
   onMeetingEdit: (meeting: Meeting) => void; // 회의 편집 함수 추가
   onMinutesFileClick?: (meeting: Meeting) => void; // 회의록 파일 클릭 함수 추가
   onEmailDistribute?: (meeting: Meeting) => void; // 이메일 배포 함수 추가
+  onOpenRecordingModal?: (meeting: Meeting) => void; // 회의록 생성 모달 열기 함수 추가
+  onDelete?: (meeting: Meeting) => void; // 회의 삭제 함수 추가
   webexConnecting?: string | null; // WebEx 연결 중인 회의 ID
 }
 
 const MeetingTable: React.FC<MeetingTableProps> = ({
   meetings,
-  selectedMeetings,
-  onMeetingSelect,
   onWebexJoin,
   onMinutesAction,
   onMeetingEdit,
   onMinutesFileClick,
   onEmailDistribute,
+  onOpenRecordingModal,
+  onDelete,
   webexConnecting
 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -35,6 +35,8 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
 
     return () => clearInterval(timer);
   }, []);
+
+
 
   // 회의 상태를 동적으로 계산하는 함수
   const calculateMeetingStatus = (meeting: Meeting): 'scheduled' | 'in-progress' | 'completed' => {
@@ -87,63 +89,66 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
 
   const formatAttendees = (attendees: string[], total: number) => {
     if (attendees.length === 0) return '';
-    const displayAttendees = attendees.slice(0, 3);
-    const remaining = total - attendees.length;
+    
+    // 빈 문자열이나 공백만 있는 항목 제거
+    const validAttendees = attendees.filter(attendee => attendee && attendee.trim());
+    
+    if (validAttendees.length === 0) return '';
+    
+    const displayAttendees = validAttendees.slice(0, 3);
+    const remaining = validAttendees.length - displayAttendees.length;
+    
     if (remaining > 0) {
       return `${displayAttendees.join(', ')} 외 ${remaining}명`;
     }
     return displayAttendees.join(', ');
   };
 
+
+
+
+
+
+
   return (
     <div className="table-container">
       <table className="meeting-table">
         <thead>
           <tr>
-            <th className="checkbox-header"></th>
             <th>회의명</th>
-            <th>일시</th>
-            <th>장소</th>
+            <th>회의 일정</th>
+            <th>회의 장소</th>
             <th>작성자</th>
             <th>참석자</th>
             <th>WebEx</th>
             <th>상태</th>
             <th>회의록</th>
             <th>배포</th>
+            <th></th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           {meetings.length === 0 ? (
             <tr>
-              <td colSpan={10} className="empty-table">
+              <td colSpan={11} className="empty-table">
                 <div className="empty-state">
                   <i className="fas fa-calendar-times"></i>
                   <h3>등록된 회의가 없습니다</h3>
-                  <p>회의 등록 / 기록 버튼을 클릭하여 첫 번째 회의를 등록해보세요.</p>
+                  <p>회의 등록 / 운영 버튼을 클릭하여 첫 번째 회의를 등록해보세요.</p>
                 </div>
               </td>
             </tr>
           ) : (
-            meetings.map((meeting) => {
+            meetings.map((meeting, index) => {
               const currentStatus = calculateMeetingStatus(meeting);
               const currentMinutesStatus = calculateMinutesStatus(meeting);
               
               return (
-                <tr key={meeting.id}>
-                  <td className="checkbox-cell">
-                    <input
-                      type="checkbox"
-                      checked={selectedMeetings.includes(meeting.id)}
-                      onChange={(e) => onMeetingSelect(meeting.id, e.target.checked)}
-                    />
-                  </td>
+                <tr key={`meeting-row-${meeting.id}-${index}`}>
                   <td className="meeting-name">
                     <div className="meeting-name-container">
-                      <span 
-                        className="meeting-name-clickable"
-                        onClick={() => onMeetingEdit(meeting)}
-                        title="회의 정보 편집"
-                      >
+                      <span className="meeting-name-text">
                         {meeting.name}
                       </span>
                     </div>
@@ -196,6 +201,8 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
                       <div className="minutes-writing">
                         <i className="fas fa-pencil-alt"></i>
                         <span>작성중</span>
+                        {/* 수정사항 개수 정보 제거 */}
+
                       </div>
                     ) : (
                       <div 
@@ -225,6 +232,24 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
                       </div>
                     )}
                   </td>
+                  <td className="meeting-edit">
+                    <button
+                      className="edit-btn"
+                      onClick={() => onMeetingEdit(meeting)}
+                      title="회의 수정"
+                    >
+                      <i className="fas fa-edit"></i>
+                    </button>
+                  </td>
+                  <td className="meeting-delete">
+                    <button
+                      className="delete-btn"
+                      onClick={() => onDelete && onDelete(meeting)}
+                      title="회의 삭제"
+                    >
+                      <i className="fas fa-trash-alt"></i>
+                    </button>
+                  </td>
                 </tr>
               );
             })
@@ -235,4 +260,4 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
   );
 };
 
-export default MeetingTable; 
+export default MeetingTable;

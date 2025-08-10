@@ -20,11 +20,12 @@ React와 TypeScript를 사용하여 개발된 현대적인 회의 관리 웹 애
 - TypeScript
 - CSS3
 - Font Awesome (아이콘)
+- LocalStorage (데이터 저장)
 
 ### Backend
 - Node.js
 - Express.js
-- MongoDB (Mongoose)
+- 메모리 기반 데이터 저장소
 - Multer (파일 업로드)
 - Nodemailer (이메일)
 - PDFKit (PDF 생성)
@@ -47,7 +48,9 @@ npm install
 npm start
 ```
 
-### 3. Backend 설정
+### 3. Backend 설정 (선택사항)
+백엔드 서버는 선택적으로 실행할 수 있습니다. 프론트엔드는 로컬 스토리지를 사용하여 독립적으로 작동합니다.
+
 ```bash
 # 서버 디렉토리로 이동
 cd server
@@ -59,16 +62,13 @@ npm install
 # server/.env 파일을 생성하고 아래 내용을 추가하세요
 ```
 
-### 4. 환경 변수 설정
+### 4. 환경 변수 설정 (백엔드 사용 시)
 `server/.env` 파일을 생성하고 다음 내용을 추가하세요:
 
 ```env
 # Server Configuration
 NODE_ENV=development
 PORT=5000
-
-# Database Configuration
-MONGODB_URI=mongodb://localhost:27017/maestro_ai
 
 # Email Configuration
 EMAIL_HOST=smtp.gmail.com
@@ -98,10 +98,7 @@ CORS_ORIGIN_DEV=http://localhost:3000
 CORS_ORIGIN_PROD=https://yourdomain.com
 ```
 
-### 5. 데이터베이스 설정
-MongoDB가 설치되어 있어야 합니다. 로컬에서 실행하거나 MongoDB Atlas를 사용할 수 있습니다.
-
-### 6. 서버 실행
+### 5. 서버 실행 (백엔드 사용 시)
 ```bash
 # 개발 모드로 실행
 npm run dev
@@ -110,9 +107,21 @@ npm run dev
 npm start
 ```
 
-### 7. 브라우저에서 접속
+### 6. 브라우저에서 접속
 - Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:5000`
+- Backend API (선택사항): `http://localhost:5000`
+
+## 데이터 저장 방식
+
+### 프론트엔드 (기본)
+- **로컬 스토리지**: 브라우저의 localStorage를 사용하여 데이터 저장
+- **장점**: 서버 없이도 독립적으로 작동, 빠른 응답 속도
+- **단점**: 브라우저 데이터 삭제 시 데이터 손실, 다른 기기와 동기화 불가
+
+### 백엔드 (선택사항)
+- **메모리 기반 저장소**: 서버 메모리에 데이터 저장
+- **장점**: 서버 재시작 시까지 데이터 유지, API 통신 가능
+- **단점**: 서버 재시작 시 데이터 초기화
 
 ## 프로젝트 구조
 
@@ -122,10 +131,8 @@ Maestro_AI/
 │   ├── components/         # React 컴포넌트
 │   ├── types/             # TypeScript 타입 정의
 │   ├── data/              # 샘플 데이터
-│   └── services/          # API 서비스
-├── server/                # Backend (Node.js/Express)
-│   ├── config/            # 데이터베이스 설정
-│   ├── models/            # MongoDB 모델
+│   └── services/          # API 서비스 (로컬 스토리지 기반)
+├── server/                # Backend (Node.js/Express) - 선택사항
 │   ├── routes/            # API 라우터
 │   ├── middleware/        # 미들웨어
 │   ├── utils/             # 유틸리티 함수
@@ -133,7 +140,7 @@ Maestro_AI/
 └── public/                # 정적 파일
 ```
 
-## API 엔드포인트
+## API 엔드포인트 (백엔드 사용 시)
 
 ### 회의 관리
 - `GET /api/meetings` - 회의 목록 조회
@@ -178,13 +185,12 @@ Maestro_AI/
 
 ## 개발 가이드
 
-### 환경 변수 설정
+### 환경 변수 설정 (백엔드 사용 시)
 1. Gmail 계정에서 2단계 인증 활성화
 2. 앱 비밀번호 생성
 3. OpenAI API 키 발급
-4. MongoDB 연결 문자열 설정
 
-### 데이터베이스 스키마
+### 데이터 구조
 - **Meeting**: 회의 정보 (제목, 날짜, 참석자 등)
 - **Agenda**: 회의록 정보 (내용, 작성자, 상태 등)
 - **Recording**: 녹음 파일 정보 (파일명, 경로, 상태 등)
@@ -197,27 +203,33 @@ npm run build
 npm run deploy
 ```
 
-### Backend 배포
+### Backend 배포 (선택사항)
 - Heroku, Vercel, AWS 등 클라우드 플랫폼 사용
 - 환경 변수 설정 필요
-- MongoDB Atlas 연결 설정
 
 ## 문제 해결
 
 ### 일반적인 문제
 1. **CORS 오류**: 프론트엔드와 백엔드 포트 확인
-2. **데이터베이스 연결 실패**: MongoDB URI 확인
-3. **이메일 전송 실패**: Gmail 설정 확인
-4. **파일 업로드 실패**: 업로드 디렉토리 권한 확인
+2. **로컬 스토리지 오류**: 브라우저 설정 확인
+3. **이메일 전송 실패**: Gmail 설정 확인 (백엔드 사용 시)
+4. **파일 업로드 실패**: 업로드 디렉토리 권한 확인 (백엔드 사용 시)
 
 ### 로그 확인
 ```bash
-# 서버 로그 확인
+# 서버 로그 확인 (백엔드 사용 시)
 npm run dev
 
-# 데이터베이스 연결 확인
-# MongoDB Compass 또는 mongo shell 사용
+# 브라우저 개발자 도구에서 로컬 스토리지 확인
 ```
+
+## 변경 사항 (최근 업데이트)
+
+### 데이터베이스 연동 제거
+- MongoDB 의존성 제거
+- 메모리 기반 데이터 저장소로 변경
+- 로컬 스토리지 기반 프론트엔드 구현
+- 서버 없이도 독립적으로 작동 가능
 
 ## 라이선스
 
