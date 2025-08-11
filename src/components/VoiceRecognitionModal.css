@@ -1,0 +1,553 @@
+.voice-recognition-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+}
+
+.voice-recognition-modal-overlay.minimized {
+  align-items: flex-end;
+}
+
+.voice-recognition-modal-overlay.fullscreen {
+  background-color: #000;
+}
+
+.voice-recognition-modal-content {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+.voice-recognition-modal-overlay.minimized .voice-recognition-modal-content {
+  width: 400px;
+  max-height: 60px;
+  border-radius: 8px 8px 0 0;
+}
+
+.voice-recognition-modal-overlay.fullscreen .voice-recognition-modal-content {
+  width: 100%;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 모달 헤더 */
+.voice-recognition-modal-header {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 12px 12px 0 0;
+  position: relative;
+}
+
+.voice-recognition-modal-overlay.minimized .voice-recognition-modal-header {
+  padding: 12px 16px;
+  border-radius: 8px 8px 0 0;
+}
+
+.voice-recognition-modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+.voice-recognition-modal-overlay.minimized .voice-recognition-modal-title {
+  font-size: 16px;
+}
+
+.voice-recognition-modal-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.control-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+/* 윈도우 컨트롤 아이콘 스타일 */
+.minimize-icon {
+  width: 10px;
+  height: 2px;
+  background: white;
+  border-radius: 1px;
+}
+
+.fullscreen-icon {
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 1px;
+  position: relative;
+}
+
+.fullscreen-icon.restore {
+  border: none;
+}
+
+.fullscreen-icon.restore::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 1px;
+  top: 2px;
+  left: 2px;
+}
+
+.fullscreen-icon.restore::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 1px;
+  top: -2px;
+  left: -2px;
+}
+
+.close-icon {
+  width: 12px;
+  height: 12px;
+  position: relative;
+}
+
+.close-icon::before,
+.close-icon::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 2px;
+  background: white;
+  top: 5px;
+  left: 0;
+  border-radius: 1px;
+}
+
+.close-icon::before {
+  transform: rotate(45deg);
+}
+
+.close-icon::after {
+  transform: rotate(-45deg);
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.control-btn:active {
+  transform: translateY(0);
+}
+
+.minimize-btn:hover {
+  background: rgba(255, 193, 7, 0.3);
+}
+
+.fullscreen-btn:hover {
+  background: rgba(52, 152, 219, 0.3);
+}
+
+.close-btn:hover {
+  background: rgba(231, 76, 60, 0.3);
+}
+
+/* 모달 본문 */
+.voice-recognition-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.voice-recognition-modal-overlay.minimized .voice-recognition-modal-body {
+  display: none;
+}
+
+.script-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #e74c3c;
+  position: relative;
+}
+
+
+
+/* 안건별 음성인식 섹션 */
+.agenda-voice-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.agenda-voice-section {
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 2px solid #e9ecef;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.agenda-voice-section:hover {
+  border-color: #e74c3c;
+  box-shadow: 0 4px 20px rgba(231, 76, 60, 0.1);
+}
+
+.agenda-voice-header {
+  background: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.agenda-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.agenda-number {
+  background: #e74c3c;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.agenda-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  flex: 1;
+}
+
+.agenda-duration {
+  background: #3498db;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agenda-presenter {
+  background: #27ae60;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agenda-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.agenda-controls .control-btn {
+  width: auto;
+  padding: 8px 16px;
+  height: auto;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.start-btn {
+  background: white !important;
+  color: #2c3e50 !important;
+  border: 1px solid #d3d3d3 !important;
+}
+
+.start-btn:hover {
+  background: #f8f9fa !important;
+  border-color: #adb5bd !important;
+}
+
+.start-btn:disabled {
+  background: #bdc3c7 !important;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.pause-btn {
+  background: #f39c12 !important;
+  color: white !important;
+}
+
+.pause-btn:hover {
+  background: #e67e22 !important;
+}
+
+.resume-btn {
+  background: #3498db !important;
+  color: white !important;
+}
+
+.resume-btn:hover {
+  background: #2980b9 !important;
+}
+
+.stop-btn {
+  background: #e74c3c !important;
+  color: white !important;
+}
+
+.stop-btn:hover {
+  background: #c0392b !important;
+}
+
+.collapse-btn {
+  background: #95a5a6 !important;
+  color: white !important;
+}
+
+.collapse-btn:hover {
+  background: #7f8c8d !important;
+}
+
+/* 안건 내용 */
+.agenda-voice-content {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* 음성 인식 카드 */
+.voice-recognition-card,
+.voice-log-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.voice-recognition-card h4,
+.voice-log-card h4 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-recognition-card h4::before {
+  content: '🎙️';
+}
+
+.voice-log-card h4::before {
+  content: '📝';
+}
+
+.recording-status {
+  margin-bottom: 16px;
+}
+
+.recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e74c3c;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.recording-dot {
+  width: 8px;
+  height: 8px;
+  background: #e74c3c;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+.paused-indicator {
+  color: #f39c12;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.transcript-display {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 16px;
+  min-height: 120px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #495057;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* 로그 카드 */
+.log-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.log-item {
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #495057;
+  border-left: 3px solid #3498db;
+}
+
+.log-item:last-child {
+  margin-bottom: 0;
+}
+
+.no-logs {
+  text-align: center;
+  color: #6c757d;
+  font-style: italic;
+  padding: 20px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .voice-recognition-modal-content {
+    width: 95%;
+    margin: 10px;
+  }
+  
+  .voice-recognition-modal-header {
+    padding: 16px 20px;
+  }
+  
+  .voice-recognition-modal-title {
+    font-size: 18px;
+  }
+  
+  .voice-recognition-modal-body {
+    padding: 20px;
+  }
+  
+  .script-title {
+    font-size: 20px;
+  }
+  
+  .agenda-voice-header {
+    padding: 16px;
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .agenda-info {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .agenda-controls {
+    justify-content: center;
+  }
+  
+  .agenda-voice-content {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+  
+  .control-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+}
+
+/* 스크롤바 스타일링 */
+.voice-recognition-modal-body::-webkit-scrollbar,
+.log-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.voice-recognition-modal-body::-webkit-scrollbar-track,
+.log-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.voice-recognition-modal-body::-webkit-scrollbar-thumb,
+.log-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.voice-recognition-modal-body::-webkit-scrollbar-thumb:hover,
+.log-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

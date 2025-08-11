@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import CalendarPicker from './CalendarPicker';
 import TimePicker from './TimePicker';
 import MeetingRecordingModal from './MeetingRecordingModal';
+import VoiceRecognitionModal from './VoiceRecognitionModal';
 import { Meeting } from '../types/Meeting';
 import './MeetingRegistrationPage.css';
 
@@ -162,6 +163,10 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
     subject: '',
     content: ''
   });
+  const [showVoiceRecognitionModal, setShowVoiceRecognitionModal] = useState(false);
+  
+  // 삭제 중인 안건 ID를 추적하는 상태
+  const [deletingAgendaIds, setDeletingAgendaIds] = useState<Set<string>>(new Set());
 
   // 회의록 생성 시점의 데이터를 추적하기 위한 상태
   const [lastGeneratedMinutesData, setLastGeneratedMinutesData] = useState({
@@ -669,7 +674,7 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
   };
 
   // 로컬 서버에서 안건 삭제하는 함수
-  const deleteAgendaFromLocalServer = async (agendaId: string) => {
+  const deleteAgendaFromLocalServer = async (agendaId: string): Promise<true | { success: boolean; message: string }> => {
     try {
       const response = await fetch(`http://localhost:3001/api/agendas/${agendaId}`, {
         method: 'DELETE',
@@ -686,6 +691,12 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
       return true;
     } catch (error) {
       console.error('안건 삭제 실패:', error);
+      // 로컬 서버가 실행되지 않았거나 연결 오류인 경우
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        console.log('로컬 서버가 실행되지 않았습니다. 로컬 상태만 업데이트합니다.');
+        // 로컬 서버가 없어도 로컬 상태는 업데이트되도록 성공으로 처리
+        return { success: true, message: '로컬 서버 없음 - 로컬 상태만 업데이트' };
+      }
       throw error;
     }
   };
@@ -693,8 +704,11 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
   const handleDeleteAgenda = async (agendaId: string) => {
     if (window.confirm('이 안건을 삭제하시겠습니까?')) {
       try {
-        // 로컬 서버에서 삭제
-        await deleteAgendaFromLocalServer(agendaId);
+        // 삭제 중 상태 설정
+        setDeletingAgendaIds(prev => new Set(prev).add(agendaId));
+        
+        // 로컬 서버에서 삭제 시도
+        const result = await deleteAgendaFromLocalServer(agendaId);
         
         // 로컬 상태에서 제거
         setAgendas(prev => prev.filter(agenda => agenda.id !== agendaId));
@@ -702,10 +716,30 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
         // 안건이 변경되었으므로 저장 상태 초기화
         setIsAgendaSaved(false);
         
-        console.log('안건이 성공적으로 삭제되었습니다.');
+        // 로컬 서버가 없는 경우에도 성공 메시지 표시
+        if (typeof result === 'object' && result.message && result.message.includes('로컬 서버 없음')) {
+          console.log('로컬 서버 없음 - 로컬 상태만 업데이트됨');
+        } else {
+          console.log('안건이 성공적으로 삭제되었습니다.');
+        }
       } catch (error) {
         console.error('안건 삭제 실패:', error);
-        alert('안건 삭제에 실패했습니다. 다시 시도해주세요.');
+        // 로컬 서버 오류가 아닌 경우에만 에러 메시지 표시
+        if (!(error instanceof TypeError && error.message.includes('fetch'))) {
+          alert('안건 삭제에 실패했습니다. 다시 시도해주세요.');
+        } else {
+          // 로컬 서버 연결 실패 시에도 로컬 상태는 업데이트
+          setAgendas(prev => prev.filter(agenda => agenda.id !== agendaId));
+          setIsAgendaSaved(false);
+          console.log('로컬 서버 연결 실패 - 로컬 상태만 업데이트됨');
+        }
+      } finally {
+        // 삭제 중 상태 해제
+        setDeletingAgendaIds(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(agendaId);
+          return newSet;
+        });
       }
     }
   };
@@ -972,6 +1006,14 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
   const handleModalClose = () => {
     setIsRecordingModalOpen(false);
     setRecordingStatus('idle'); // 모달이 닫히면 상태를 idle로 초기화
+  };
+
+  const handleVoiceRecognitionModalOpen = () => {
+    setShowVoiceRecognitionModal(true);
+  };
+
+  const handleVoiceRecognitionModalClose = () => {
+    setShowVoiceRecognitionModal(false);
   };
 
   // 변경사항이 있는지 확인하는 함수
@@ -1400,6 +1442,28 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
   // 음성인식 데이터 로드 함수
   const loadVoiceRecognitionData = (agendaId: string) => {
     try {
+      // VoiceRecognitionModal에서 저장한 데이터 로드
+      const voiceRecognitionKey = `voiceRecognition_${formData.meetingName}`;
+      const voiceRecognitionData = localStorage.getItem(voiceRecognitionKey);
+      
+      if (voiceRecognitionData) {
+        const parsed = JSON.parse(voiceRecognitionData);
+        const agendaData = parsed[agendaId];
+        
+        if (agendaData && agendaData.transcript) {
+          // 음성인식 결과를 스크립트 형태로 변환
+          const transcript = agendaData.transcript;
+          if (transcript.trim()) {
+            return [{
+              speaker: '음성인식',
+              content: transcript,
+              timestamp: agendaData.startTime || new Date().toISOString()
+            }];
+          }
+        }
+      }
+      
+      // 기존 방식으로도 확인 (하위 호환성)
       const storageKey = `meeting_scripts_${formData.meetingName}_${agendaId}`;
       const savedData = localStorage.getItem(storageKey);
       
@@ -2197,7 +2261,13 @@ https://companyname.webex.com/meet/marketing-team"
                         <td>
                           <div className="agenda-actions">
                             <button onClick={() => handleEditAgenda(agenda)}>수정</button>
-                            <button onClick={() => handleDeleteAgenda(agenda.id)}>삭제</button>
+                            <button 
+                              className={`delete-btn ${deletingAgendaIds.has(agenda.id) ? 'loading' : ''}`}
+                              onClick={() => handleDeleteAgenda(agenda.id)}
+                              disabled={deletingAgendaIds.has(agenda.id)}
+                            >
+                              {deletingAgendaIds.has(agenda.id) ? '삭제 중...' : '삭제'}
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -2250,28 +2320,21 @@ https://companyname.webex.com/meet/marketing-team"
 
         {activeTab === 'record' && (
           <div className="record-content">
-            {/* 실시간 회의 기록 제어 */}
-            <div className="recording-section">
-              <div className="form-group">
-                <label className="form-group label">실시간 회의 기록</label>
-              </div>
-              <div className="recording-controls">
-                {recordingStatus === 'idle' && (
-                  <button className="record-btn" onClick={startRecording}>
-                    🎙️ 음성 인식 시작
+
+
+            {/* 음성인식 시작 섹션 */}
+            <div className="voice-recognition-section">
+              <div className="voice-recognition-content">
+                <div className="voice-recognition-info">
+                  <p>회의 내용을 실시간으로 음성인식하여 스크립트를 생성할 수 있습니다.</p>
+                  <button
+                    type="button"
+                    className="voice-recognition-start-btn"
+                    onClick={handleVoiceRecognitionModalOpen}
+                  >
+                    🎤 음성인식 시작
                   </button>
-                )}
-                {recordingStatus === 'recording' && (
-                  <button className="record-btn recording" onClick={handleModalClose}>
-                    🎙️ 기록 중
-                  </button>
-                )}
-                {recordingStatus === 'stopped' && (
-                  <div className="recording-info">
-                    <span>기록 완료 ({Math.floor(recordingDuration / 60)}:{(recordingDuration % 60).toString().padStart(2, '0')})</span>
-                    <button className="record-btn" onClick={startRecording}>재기록</button>
-                  </div>
-                )}
+                </div>
               </div>
             </div>
 
@@ -2282,10 +2345,14 @@ https://companyname.webex.com/meet/marketing-team"
                   type="button"
                   className={`ai-analysis-btn ${showAIAnalysis ? 'active' : ''}`}
                   onClick={showAIAnalysis ? handleAIAnalysisToggle : runAIAnalysis}
+                  disabled={!agendas.some(agenda => loadVoiceRecognitionData(agenda.id).length > 0)}
+                  title={!agendas.some(agenda => loadVoiceRecognitionData(agenda.id).length > 0) 
+                    ? '음성인식 데이터가 없습니다. 음성인식 시작 모달에서 먼저 음성인식을 진행해주세요.' 
+                    : '음성인식 결과를 AI로 분석합니다.'}
                 >
                   <span className="ai-icon">👁️</span>
                   <span className="ai-text">
-                    {showAIAnalysis ? 'AI분석결과 숨기기' : 'AI분석결과 보기'}
+                    {showAIAnalysis ? 'AI분석결과 숨기기' : '음성인식 AI분석'}
                   </span>
                 </button>
               </div>
@@ -2311,6 +2378,9 @@ https://companyname.webex.com/meet/marketing-team"
                       const analysis = aiAnalysisResults[agenda.id];
                       if (!analysis) return null;
                       
+                      const voiceData = loadVoiceRecognitionData(agenda.id);
+                      const transcript = voiceData[0]?.content || '';
+                      
                       return (
                         <div key={agenda.id} className="ai-agenda-analysis">
                           <div className="ai-agenda-title-section">
@@ -2319,10 +2389,20 @@ https://companyname.webex.com/meet/marketing-team"
                               <span className="voice-data-badge">
                                 🎤 음성인식 데이터
                               </span>
+                              <span className="transcript-preview">
+                                {transcript.length > 50 ? `${transcript.substring(0, 50)}...` : transcript}
+                              </span>
                             </div>
                           </div>
                           
                           <div className="ai-analysis-sections">
+                            <div className="ai-section">
+                              <h4 className="section-title">음성인식 원문</h4>
+                              <div className="transcript-content">
+                                {transcript || '음성인식 데이터가 없습니다.'}
+                              </div>
+                            </div>
+                            
                             <div className="ai-section">
                               <h4 className="section-title">핵심 요약</h4>
                               <p className="section-content">{analysis.summary}</p>
@@ -2355,12 +2435,9 @@ https://companyname.webex.com/meet/marketing-team"
 
             {/* 안건별 회의록 */}
             <div className="minutes-section">
-              <div className="section-header">
-                <div className="form-group">
-                  <label className="form-group label">회의록 스케치</label>
-                </div>
+              <div className="minutes-section-header">
+                <h3 className="minutes-section-title">회의록 스케치</h3>
               </div>
-
               {agendas.length === 0 ? (
                 <div className="empty-minutes">
                   <p>등록된 안건이 없습니다. 먼저 회의 안건 탭에서 안건을 추가해주세요.</p>
@@ -2423,29 +2500,27 @@ https://companyname.webex.com/meet/marketing-team"
 
             {/* 최종 회의록 */}
             <div className="final-minutes-section">
-              <div className="section-header">
-                <div className="form-group">
-                  <label className="form-group label">회의록 작성</label>
-                </div>
-                <div className="minutes-actions">
-                  <button 
-                    className={`generate-btn ${(!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim()) ? 'disabled' : ''}`}
-                    onClick={generateMinutesFromRecords}
-                    disabled={(!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '')}
-                    title={!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '' 
-                      ? '이미 회의록이 생성되어 있습니다. 새로운 내용이 추가되면 다시 생성할 수 있습니다.' 
-                      : '회의록을 생성합니다.'
-                    }
-                  >
-                    {!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '' 
-                      ? '📝 회의록 생성됨' 
-                      : '📝 회의록 생성'
-                    }
-                  </button>
-                  <button className="export-btn" onClick={handleExport}>
-                    📤 내보내기
-                  </button>
-                </div>
+              <div className="final-minutes-section-header">
+                <h3 className="final-minutes-section-title">회의록 작성</h3>
+              </div>
+              <div className="minutes-actions">
+                <button 
+                  className={`generate-btn ${(!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim()) ? 'disabled' : ''}`}
+                  onClick={generateMinutesFromRecords}
+                  disabled={(!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '')}
+                  title={!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '' 
+                    ? '이미 회의록이 생성되어 있습니다. 새로운 내용이 추가되면 다시 생성할 수 있습니다.' 
+                    : '회의록을 생성합니다.'
+                  }
+                >
+                  {!checkForChanges() && showMinutesTable && minutesTableData.length > 0 && finalMinutes.trim() !== '' 
+                    ? '📝 회의록 생성됨' 
+                    : '📝 회의록 생성'
+                  }
+                </button>
+                <button className="export-btn" onClick={handleExport}>
+                  📤 내보내기
+                </button>
               </div>
               {/* 회의록 테이블 */}
               {showMinutesTable && (
@@ -3004,6 +3079,21 @@ https://companyname.webex.com/meet/marketing-team"
             </div>
           </div>
         </div>
+      )}
+
+      {/* 음성인식 모달 */}
+      {showVoiceRecognitionModal && (
+        <VoiceRecognitionModal
+          isOpen={showVoiceRecognitionModal}
+          onClose={handleVoiceRecognitionModalClose}
+          meetingName={formData.meetingName}
+          agendas={agendas.map(agenda => ({
+            id: agenda.id,
+            title: agenda.title,
+            duration: agenda.duration,
+            presenter: agenda.presenter
+          }))}
+        />
       )}
     </div>
   );

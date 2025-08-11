@@ -159,12 +159,7 @@
   display: inline-block;
 }
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
+
 
 .form-row {
   display: flex;
@@ -1483,71 +1478,9 @@
   overflow: hidden;
 }
 
-/* 녹음 섹션 */
-.recording-section {
-  padding: 32px;
-  border-bottom: 1px solid #F0ECE4;
-  background: linear-gradient(135deg, #f8f9fa, #ffffff);
-}
 
-.recording-controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 
-.record-btn,
-.stop-btn {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 
-.record-btn {
-  background: #D3D3D3;
-  color: #333;
-}
-
-.record-btn:hover {
-  background: #C0C0C0;
-  transform: translateY(-1px);
-}
-
-.record-btn.recording {
-  background-color: #990033;
-  color: white;
-  border-color: #990033;
-}
-
-.record-btn.recording:hover {
-  background-color: #7a0028;
-  border-color: #7a0028;
-  transform: translateY(-1px);
-}
-
-.stop-btn {
-  background: #E74C3C;
-  color: white;
-}
-
-.stop-btn:hover {
-  background: #C0392B;
-}
-
-.recording-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-weight: 600;
-  color: #2C3E50;
-}
 
 /* AI 분석 섹션 */
 .ai-analysis-section {
@@ -1587,6 +1520,18 @@
   background: #C0C0C0;
 }
 
+.ai-analysis-btn:disabled {
+  background: #d3d3d3;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ai-analysis-btn:disabled:hover {
+  background: #d3d3d3;
+  transform: none;
+  box-shadow: 0 2px 8px rgba(211, 211, 211, 0.3);
+}
+
 .ai-icon {
   font-size: 16px;
 }
@@ -1594,6 +1539,52 @@
 .ai-text {
   font-size: 14px;
   font-weight: 600;
+}
+
+/* 음성인식 섹션 */
+.voice-recognition-section {
+  background: white;
+  border-radius: 12px;
+  margin: 32px 32px 24px 32px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.voice-recognition-content {
+  padding: 24px;
+}
+
+.voice-recognition-info {
+  text-align: center;
+}
+
+.voice-recognition-info p {
+  margin: 0 0 20px 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.voice-recognition-start-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+.voice-recognition-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+}
+
+.voice-recognition-start-btn:active {
+  transform: translateY(0);
 }
 
 /* AI 분석 결과 */
@@ -1683,6 +1674,31 @@
   display: flex;
   gap: 8px;
   padding-left: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.transcript-preview {
+  background: #f8f9fa;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #666;
+  border: 1px solid #e9ecef;
+}
+
+.transcript-content {
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #495057;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 .voice-data-badge {
@@ -1769,8 +1785,62 @@
   border-bottom: 1px solid #F0ECE4;
 }
 
+.minutes-section-header {
+  margin-bottom: 24px;
+}
+
+.minutes-section-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #000;
+  margin: 0;
+  padding: 8px 0 8px 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.minutes-section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 20px;
+  background: linear-gradient(135deg, #990033, #B30040);
+  border-radius: 3px;
+}
+
 .final-minutes-section {
   border-bottom: none;
+}
+
+.final-minutes-section-header {
+  margin-bottom: 24px;
+}
+
+.final-minutes-section-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #000;
+  margin: 0;
+  padding: 8px 0 8px 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.final-minutes-section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 20px;
+  background: linear-gradient(135deg, #990033, #B30040);
+  border-radius: 3px;
 }
 
 .generate-btn,
@@ -2298,6 +2368,8 @@
 .edit-btn {
   background: #E8F5E8;
   color: #27AE60;
+  width: 60px; /* 삭제 버튼과 동일한 너비 설정 */
+  min-width: 60px; /* 최소 너비도 동일하게 설정 */
 }
 
 .edit-btn:hover {
@@ -2317,11 +2389,47 @@
 .delete-btn {
   background: #FDEDEC;
   color: #E74C3C;
+  width: 60px; /* 수정 버튼과 동일한 너비 설정 */
+  min-width: 60px; /* 최소 너비도 동일하게 설정 */
 }
 
 .delete-btn:hover {
   background: #F5B7B1;
   color: #C0392B;
+}
+
+.delete-btn:disabled {
+  background: #F8F9FA;
+  color: #6C757D;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.delete-btn:disabled:hover {
+  background: #F8F9FA;
+  color: #6C757D;
+  transform: none;
+}
+
+.delete-btn.loading {
+  position: relative;
+  color: transparent;
+}
+
+.delete-btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #E74C3C;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* 반응형 디자인 */
@@ -2444,11 +2552,7 @@
     justify-content: center;
   }
   
-  .section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
+
   
   .form-actions {
     padding: 20px;
@@ -2495,6 +2599,20 @@
     justify-content: center;
   }
   
+  /* 모바일에서 음성인식 섹션 */
+  .voice-recognition-section {
+    margin: 16px 16px 16px 16px;
+  }
+  
+  .voice-recognition-content {
+    padding: 16px;
+  }
+  
+  .voice-recognition-start-btn {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
   /* 모바일에서 AI 분석 결과 */
   .ai-analysis-results {
     margin: 0 16px 16px 16px;
@@ -2609,7 +2727,6 @@
 }
 
 .form-section,
-.recording-section,
 .minutes-section,
 .final-minutes-section {
   animation: fadeInUp 0.3s ease-out;
@@ -2700,6 +2817,14 @@ textarea:focus {
     min-width: auto !important;
     font-size: 12px !important;
     height: 28px !important;
+    /* 모바일에서도 동일한 크기 유지 */
+    flex: 1 !important;
+  }
+  
+  .delete-btn.loading::after {
+    width: 12px !important;
+    height: 12px !important;
+    border-width: 1px !important;
   }
   
   .type-badge {
