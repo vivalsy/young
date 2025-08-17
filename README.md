@@ -1,340 +1,303 @@
-# AI 미팅 마스터 - AI 기반 회의록 자동화 시스템
+# Maestro AI - 회의 관리 시스템
 
-## 📋 프로젝트 개요
+Maestro AI는 AI 기반 회의 관리 시스템으로, 회의 일정 관리, 안건 관리, 회의록 작성, Follow-up 관리 등의 기능을 제공합니다.
 
-**AI 미팅 마스터**는 AI 기반 회의록 자동화 시스템 구축을 통한 업무 효율성 혁신을 목표로 하는 프로젝트입니다. 
+## 🚀 주요 기능
 
-AI 미팅 마스터는 회의 진행부터 실행까지의 전체 프로세스를 자동화하는 **워크플로우 시스템**으로, 단순한 회의록 생성을 넘어 **"회의 → 실행"** 프로세스를 체계화하여 업무 효율성을 극대화할 수 있는 AI기반 One-stop 회의 관리 시스템입니다.
+### 회의 관리
+- 회의 일정 등록 및 관리
+- Webex 연동 (링크, 미팅 키, 패스워드)
+- 참석자 관리
+- 회의 상태 추적 (예정, 진행중, 완료, 취소)
 
-## 🎯 프로젝트 목표
+### 안건 관리
+- 회의별 안건 등록 및 관리
+- 발표자 및 발표 시간 설정
+- 자료 링크 관리
+- 음성 스크립트 및 AI 분석 자료 저장
 
-- 회의록 작성 및 관리 리소스 획기적 절감 (시간, 인력)
-- 회의 핵심 내용의 정확한 기록 및 누락 방지
-- To-do list 자동 추출 및 담당자 알림 통한 후속 조치 강화
-- 데이터 기반의 회의 문화 구축 및 업무 효율성 극대화
+### 회의록 관리
+- 실시간 회의록 스케치 작성
+- 최종 회의록 생성
+- 논의 및 결정 사항 기록
+- 담당 부서 지정
 
-## 🚀 고객 가치 (Customer Values)
+### Follow-up 관리
+- 안건별 지시사항 등록
+- 진행 상황 추적 (신호등 시스템)
+- 담당자 지정 및 완료 예정일 관리
+- 상태 관리 (대기, 진행중, 완료)
 
-### 핵심 고객 가치
+### 파일 관리
+- 회의 자료 업로드 및 관리
+- 음성 파일 저장 및 처리
+- 회의록 PDF 생성 및 배포
+- AWS S3 기반 안전한 파일 저장
 
-#### 업무 생산성 향상
-- **회의록 작성 시간 단축**: 기존 수작업 대비 획기적인 시간 절약으로 즉시성 확보
-- **업무 효율성 향상**: 핵심 업무에 집중 가능한 환경 조성
-- **회의 참여도 개선**: 기록 부담 없이 순수 토론에 집중 가능
+## 🛠 기술 스택
 
-#### 의사결정 품질 개선  
-- **정확한 회의 기록**: 음성 인식 및 수동 기록 내용의 통합으로 정확하고 누락 없는 기록 가능
-- **체계적인 후속 조치**: To-do list 자동 생성 및 담당자별 자동 배정
-- **의사결정 속도 향상**: 명확한 회의록을 통한 신속한 실행
+### Frontend
+- **React 18** + **TypeScript**
+- **CSS3** (커스텀 스타일링)
+- **React Router** (라우팅)
+- **jsPDF** (PDF 생성)
 
-#### 조직 지식 관리 최적화
-- **회의 데이터 축적**: 검색 가능한 회의 아카이브 구축
-- **업무 연속성 확보**: 담당자 부재 시에도 업무 맥락 유지
-- **조직 학습 촉진**: 과거 의사결정 과정 추적 및 분석 가능
+### Backend
+- **Node.js** + **Express.js**
+- **PostgreSQL** (데이터베이스)
+- **AWS S3** (파일 저장)
+- **JWT** (인증)
+- **bcryptjs** (비밀번호 암호화)
 
-## 🔍 배경 및 필요성
+### 개발 도구
+- **TypeScript** (타입 안전성)
+- **ESLint** (코드 품질)
+- **Git** (버전 관리)
 
-### 비효율적 작업 과정
-- 회의 내용 기록과 정리에 과도한 시간 소요
-- 핵심 업무보다 행정적 업무에 리소스 낭비
+## 📁 프로젝트 구조
 
-### 정보 왜곡 및 누락
-- 주관적 해석으로 정보 왜곡 발생
-- 회의 내용 및 의사결정 사항 누락으로 업무 혼선 발생
-
-### 후속 조치 관리 미흡
-- 회의에서 도출된 액션 아이템 추적 체계 부재
-- 담당자별 할당 업무와 기한 관리의 어려움
-
-### 데이터 활용성 부족
-- 회의 내용의 체계적 데이터화 부재
-- 회의 정보의 효과적인 검색 및 활용 체계 부재
-
-## 🎯 핵심 기능
-
-### 지능형 회의 분석
-- AI를 통한 실시간 회의 음성을 텍스트로 변환하고, 각 발언자를 자동으로 구분하여 체계적인 회의록 작성
-
-### AI 종합 분석 리포트 및 To-do list 자동 생성
-- 방대한 회의 내용을 AI가 핵심만 추출하여 간결하게 요약하고, 회의 내용에서 실행 과제를 자동 도출하여 빠른 정보 파악 가능
-
-### AI/회의 내용 비교 분석을 통한 완성도 높은 회의록 생성
-- AI 정리 내용과 수동 기록한 회의 내용 비교 분석으로 중요한 정보 왜곡 및 누락 방지
-
-### One-stop 회의 프로세스 관리
-- 회의 관리 시스템 내 회의 공지, 자료 공유 및 회의록 생성/배포를 통한 회의 내용의 체계적 관리
-
-## 🛠️ 피처 상세 (Requested Features)
-
-### 5.1 핵심 기능
-
-#### 음성 인식 및 화자 구분
-- **고정밀 STT**: 99.8% 음성 인식 정확도
-- **다중 화자 분리**: 최대 20명 동시 구분
-- **잡음 제거**: 환경 소음 및 에코 자동 필터링
-- **다국어 지원**: 한국어, 영어, 일본어, 중국어
-
-#### 지능형 회의록 생성
-- **계층별 중요도 분석**: 회의 주관자 발언 우선순위 적용
-- **구조화된 템플릿**: Comment/지시사항 자동 분류
-- **핵심 내용 요약**: 중복 제거 및 핵심 메시지 추출
-- **보고 자료 통합**: 첨부 문서와 회의 내용 비교 분석
-
-#### 업무 자동화
-- **To-do List 자동 생성**: AI가 실행 과제 도출 및 마감일 설정
-- **담당자 자동 배정**: 조직도 기반 업무 할당
-- **진척도 추적**: 과제 완료율 모니터링
-- **에스컬레이션**: 지연 업무 자동 알림
-
-### 5.2 사용자 인터페이스
-
-#### 직관적 UI/UX 설계
-- **원클릭 회의 시작**: 복잡한 설정 없이 즉시 녹음 시작
-- **실시간 모니터링**: 회의 진행 중 실시간 텍스트 확인
-- **드래그 앤 드롭**: 파일 업로드 및 편집 기능
-- **모바일 최적화**: 스마트폰에서도 완전한 기능 제공
-
-#### 고급 검색 및 분석
-- **키워드 검색**: 전체 회의 히스토리에서 빠른 정보 검색
-- **태그 시스템**: 프로젝트별, 부서별 회의 분류
-- **통계 대시보드**: 회의 패턴 및 생산성 분석
-- **트렌드 분석**: 주요 이슈 및 의사결정 흐름 시각화
-
-### 5.3 고급 기능
-
-#### 보고서 연동 분석
-- **사전 자료 업로드**: PDF, PPT, DOC 파일 지원
-- **내용 대조 분석**: 보고서 vs 실제 회의 내용 비교
-- **차이점 리포트**: 계획 대비 실제 논의 변화 추적
-
-#### 자동화 워크플로우
-- **메일링 시스템**: 담당자별 맞춤형 ToDo 메일 발송
-- **협업 도구 연동**: Slack, Teams, Notion 자동 업데이트
-- **대시보드 제공**: 회의 현황 및 진행률 시각화
-
-#### 보안 및 규정 준수
-- **엔드투엔드 암호화**: 회의 데이터 전 구간 암호화
-- **접근 권한 관리**: 역할 기반 세밀한 권한 제어
-- **감사 로그**: 모든 접근 및 수정 이력 추적
-
-## 🏗️ 기술 요소 (Technical Elements)
-
-### 7.1 핵심 기술 스택
-
-#### AI/ML 기술
-- **STT (Speech-to-Text)**: Web Speech API 기반 음성 인식
-- **NLP (자연어 처리)**: GPT 모델 (ChatGPT 4.1-mini) 활용 자연어 처리
-- **요약 생성**: Transformer 기반 요약
-- **Whisper (OpenAI)**: 최신 STT 모델 활용
-- **pyannote.audio**: 화자 분리 전문 라이브러리
-- **BERT**: 한국어 문맥 이해 및 분석
-- **KoBERT**: 한국어 특화 BERT 모델
-- **GPT-4**: 고품질 요약 생성
-
-#### Frontend
-- **React 18**: 현대적 UI 라이브러리
-- **TypeScript**: 타입 안정성 및 개발 생산성
-- **Material-UI**: 일관된 디자인 시스템
-- **WebRTC**: 실시간 음성 스트리밍
-- **Redux Toolkit**: 전역 상태 관리
-- **Socket.io**: 실시간 데이터 통신
-- **Chart.js**: 회의 분석 데이터 시각화
-
-#### Backend
-- **Flask**: 경량 웹 프레임워크
-- **Python 3.9+**: AI/ML 최적화 언어
-- **Celery**: 비동기 작업 처리
-- **Redis**: 캐싱 및 세션 관리
-
-#### Database
-- **MariaDB**: 안정적인 관계형 데이터베이스
-- **Elasticsearch**: 전문 검색 엔진
-- **MinIO**: 대용량 파일 저장
-
-### 7.2 시스템 아키텍처
-
-#### 마이크로서비스 구조
 ```
-회의 음성 → STT 엔진 → NLP 분석 → 구조화된 회의록
-     ↓
-키워드 추출 → To-do 생성 → 담당자 배정 → (자동 메일링)
-     ↓
-데이터 저장 → 검색 인덱싱 → 대시보드 시각화
+Maestro_AI/
+├── src/                          # Frontend 소스 코드
+│   ├── components/               # React 컴포넌트
+│   │   ├── Header.tsx           # 헤더 컴포넌트
+│   │   ├── MeetingTable.tsx     # 회의 테이블
+│   │   ├── MeetingRegistrationPage.tsx  # 회의 등록
+│   │   ├── ActionButtons.tsx    # 액션 버튼들
+│   │   ├── CalendarPicker.tsx   # 달력 선택기
+│   │   ├── TimePicker.tsx       # 시간 선택기
+│   │   ├── SearchBar.tsx        # 검색 바
+│   │   ├── EmailDistributionModal.tsx  # 이메일 배포 모달
+│   │   ├── MeetingRecordingModal.tsx   # 회의 녹화 모달
+│   │   └── VoiceRecognitionModal.tsx   # 음성 인식 모달
+│   ├── services/                 # API 서비스
+│   │   └── api.ts               # 백엔드 API 연동
+│   ├── types/                    # TypeScript 타입 정의
+│   │   └── Meeting.ts           # 회의 관련 타입
+│   ├── data/                     # 정적 데이터
+│   │   └── meetings.ts          # 샘플 회의 데이터
+│   └── fonts/                    # 폰트 파일
+│       └── malgun.ttf           # 맑은 고딕 폰트
+├── backend/                      # Backend 서버
+│   ├── routes/                   # API 라우트
+│   │   ├── meetings.js          # 회의 관련 API
+│   │   ├── agendas.js           # 안건 관련 API
+│   │   ├── minutes.js           # 회의록 관련 API
+│   │   ├── followups.js         # Follow-up 관련 API
+│   │   ├── files.js             # 파일 관리 API
+│   │   └── auth.js              # 인증 관련 API
+│   ├── config/                   # 설정 파일
+│   │   └── database.js          # 데이터베이스 연결
+│   ├── middleware/               # 미들웨어
+│   │   └── auth.js              # JWT 인증 미들웨어
+│   ├── database/                 # 데이터베이스
+│   │   └── schema.sql           # PostgreSQL 스키마
+│   ├── server.js                 # 메인 서버 파일
+│   ├── package.json              # 백엔드 의존성
+│   └── README.md                 # 백엔드 사용법
+├── public/                       # 정적 파일
+│   └── index.html               # HTML 템플릿
+├── package.json                  # Frontend 의존성
+├── tsconfig.json                 # TypeScript 설정
+└── README.md                     # 프로젝트 설명서
 ```
 
-#### 서비스 구성
-- **API Gateway**: 요청 라우팅 및 인증
-- **STT Service**: 음성 인식 전담 서비스
-- **NLP Service**: 텍스트 분석 및 요약 서비스
-- **Notification Service**: 메일링 및 알림 서비스
-- **File Service**: 회의 자료 업로드 및 분석 서비스
+## 🚀 시작하기
 
-#### 배포 및 인프라
-- **Docker**: 컨테이너화된 서비스 배포
-- **Kubernetes**: 오케스트레이션 및 자동 스케일링
-- **Nginx**: 리버스 프록시 및 로드 밸런싱
-- **Prometheus + Grafana**: 실시간 모니터링
-- **ELK Stack**: 로그 분석 및 검색
+### 1. Frontend 실행
 
-## 📅 개발 범위 및 적용 범위
-
-### 6.1 Phase별 개발 계획
-
-#### Phase 1: 핵심 기능 구현 (3개월)
-- **AI 기반 회의 내용 요약**: STT + 화자분리 + 기본 요약
-- **To Do 추출 기능**: 업무 지시사항 자동 감지
-- **웹 인터페이스**: React 기반 사용자 UI 구축
-- **기본 검색 기능**: 키워드 기반 회의록 검색
-
-#### Phase 2: 고도화 기능 (3개월)
-- **고급 요약 생성**: GPT 모델 활용 맥락적 요약
-- **To-do 자동 생성 및 협업툴 연동**: 담당자별 To-do 메일 발송, Teams, Jira 연동
-- **전문 용어 DB 구축 및 연동**: 전문 용어 자동 인식
-- **사용자 피드백 반영 및 UI 개선**
-
-#### Phase 3: 확장 (3개월)
-- **자체 AI 모델 개발 및 고도화**
-- **보고서 연동 분석**: 보고 자료 비교 분석 기능
-- **고급 보안 기능**: 암호화, 권한 관리
-
-### 6.2 적용 범위
-
-#### 즉시 적용 가능 영역
-- **기획팀 주관 정기회의**: 주간/월간 보고, 전략 회의
-- **리더십 커미티, SW개발 전략 회의 등**
-
-#### 확장 적용 계획
-- 모든 부서 및 회의 유형으로 확산
-
-## 📊 기대 효과
-
-### 정량적 효과
-- **회의록 작성 시간**: 80% 이상 단축
-- **후속 조치 실행 속도**: 50% 향상
-- **회의 결정사항 추적률**: 95% 이상 확보
-- **문서 검색 및 참조 시간**: 70% 감소
-
-### 정성적 효과
-- **회의 참여자의 핵심 업무 집중도 향상**
-- **데이터 기반 의사결정 문화 조성**
-- **투명한 업무 관리와 책임감 강화**
-- **조직 내 지식 자산의 체계적 축적**
-- **전사 커뮤니케이션 효율성 증대**
-
-### 부서별 기대 효과
-- **개발팀**: 기술 논의 정확한 기록 및 Jira/Github 연동으로 개발 생산성 증대
-- **영업팀**: 고객 요구사항 누락 방지 및 CRM 연동으로 영업 기회 관리 강화
-- **임원진**: 신속한 핵심 사항 파악 및 데이터 기반의 정확한 의사결정 지원
-- **기획팀**: 전략적 결정사항의 명확한 기록 및 프로젝트 추진력 향상
-
-## 👥 팀 구성
-
-| 구분 | 이름 | 팀 | R&R | EP ID |
-|------|------|-----|-----|--------|
-| **리더** | 전종근 책임 | AI 미팅 마스터 | PM 및 시스템 아키텍처 설계 | jongkeun.jeon |
-| **멤버1** | 이석영 책임 | AI 미팅 마스터 | UI/UX 설계 및 프론트엔드 개발 | seokyeong.lee |
-| **멤버2** | 김신뢰 책임 | AI 미팅 마스터 | 프론트엔드-백엔드-AI 모델 연동 | trustfully.kim |
-
-## 🚀 설치 및 실행
-
-### 필수 요구사항
-- Node.js 16.0.0 이상
-- Python 3.9+ 
-- npm 8.0.0 이상
-
-### 설치 방법
 ```bash
-# 저장소 클론
-git clone [repository-url]
-cd Maestro_AI
-
-# Frontend 의존성 설치
+# 의존성 설치
 npm install
 
-# Backend 의존성 설치
-pip install -r requirements.txt
+# 개발 서버 실행
+npm start
+```
+
+Frontend는 `http://localhost:3000`에서 실행됩니다.
+
+### 2. Backend 실행
+
+```bash
+# Backend 디렉토리로 이동
+cd backend
+
+# 의존성 설치
+npm install
+
+# 환경 변수 설정 (.env 파일 생성)
+cp env.example .env
+# .env 파일을 편집하여 필요한 설정 입력
+
+# PostgreSQL 데이터베이스 설정
+# 1. PostgreSQL 설치 및 실행
+# 2. 데이터베이스 생성: CREATE DATABASE maestro_ai_db;
+# 3. 스키마 실행: psql -U username -d maestro_ai_db -f database/schema.sql
 
 # 개발 서버 실행
-npm start  # Frontend
-python app.py  # Backend
-
-# 프로덕션 빌드
-npm run build
+npm run dev
 ```
 
-### 환경 설정
-```bash
-# 개발 환경
-npm run start
+Backend는 `http://localhost:5000`에서 실행됩니다.
 
-# 테스트
-npm run test
+### 3. 환경 변수 설정
 
-# 배포
-npm run deploy
+`.env` 파일에 다음 내용을 설정하세요:
+
+```env
+# 서버 설정
+PORT=5000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:3000
+
+# 데이터베이스 설정
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=maestro_ai_db
+DB_USER=your_username
+DB_PASSWORD=your_password
+
+# JWT 설정
+JWT_SECRET=your_jwt_secret_key
+JWT_EXPIRES_IN=24h
+
+# AWS S3 설정
+AWS_ACCESS_KEY_ID=your_aws_access_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret_key
+AWS_REGION=ap-northeast-2
+AWS_S3_BUCKET=maestro-ai-files
 ```
 
-## 📱 사용법
+## 📊 데이터베이스 스키마
 
-### 1. 회의 등록
-1. "회의등록" 탭에서 기본 정보 입력
-2. 날짜, 시간, 장소 설정
-3. 참석자 및 Webex 정보 입력
-4. 저장 버튼 클릭
+### 주요 테이블
 
-### 2. 안건 관리
-1. "회의 안건" 탭으로 이동
-2. 안건 정보 입력 (제목, 유형, 발표자 등)
-3. 자료 첨부 (파일, 링크)
-4. 안건 추가 버튼 클릭
+1. **users** - 사용자 정보 (ID, 사용자명, 이메일, 비밀번호, 조직, 역할)
+2. **meetings** - 회의 정보 (제목, 일시, 장소, 작성자, 참석자, Webex 정보, 상태)
+3. **agendas** - 회의 안건 (제목, 유형, 발표 시간, 발표자, 내용, 음성 스크립트, AI 분석)
+4. **minutes** - 회의록 (스케치, 최종 내용, 논의 사항, 담당 부서)
+5. **followups** - Follow-up 항목 (지시사항, 상태, 담당자, 신호등, 완료 예정일)
+6. **files** - 파일 정보 (파일명, 경로, 타입, 크기, S3 키, 카테고리)
 
-### 3. 실시간 기록
-1. "회의록" 탭에서 "음성 인식 시작" 클릭
-2. 회의 진행 중 음성 녹음
-3. AI 분석 결과 확인
-4. 회의록 생성 및 편집
+## 🔐 인증 시스템
 
-### 4. 자료 배포
-1. "회의 자료 배포" 버튼 클릭
-2. 수신자 선택 (주소록 연동)
-3. 메일 내용 작성
-4. 배포 실행
+- **JWT 기반 인증**: 안전한 토큰 기반 인증
+- **비밀번호 암호화**: bcryptjs를 사용한 안전한 비밀번호 저장
+- **권한 관리**: 사용자 역할 기반 접근 제어
+
+## 📁 파일 관리
+
+- **AWS S3 연동**: 안전하고 확장 가능한 파일 저장
+- **파일 타입 제한**: 보안을 위한 허용 파일 형식 제한
+- **음성 파일 처리**: 음성 인식 및 AI 분석을 위한 특별 처리
+
+## 🌐 API 엔드포인트
+
+### 인증
+- `POST /api/auth/register` - 사용자 등록
+- `POST /api/auth/login` - 로그인
+- `GET /api/auth/me` - 현재 사용자 정보
+
+### 회의 관리
+- `GET /api/meetings` - 회의 목록
+- `POST /api/meetings` - 회의 생성
+- `PUT /api/meetings/:id` - 회의 수정
+- `DELETE /api/meetings/:id` - 회의 삭제
+
+### 안건 관리
+- `GET /api/agendas/meeting/:id` - 회의별 안건
+- `POST /api/agendas` - 안건 생성
+- `PATCH /api/agendas/:id/voice-script` - 음성 스크립트 업데이트
+
+### 회의록 관리
+- `GET /api/minutes/meeting/:id` - 회의별 회의록
+- `POST /api/minutes` - 회의록 생성
+- `PATCH /api/minutes/:id/sketch` - 스케치 업데이트
+
+### Follow-up 관리
+- `GET /api/followups/meeting/:id` - 회의별 Follow-up
+- `POST /api/followups` - Follow-up 생성
+- `PATCH /api/followups/:id/status` - 상태 업데이트
+
+### 파일 관리
+- `POST /api/files/upload` - 파일 업로드
+- `GET /api/files/:id/download` - 파일 다운로드
+- `DELETE /api/files/:id` - 파일 삭제
+
+## 🎯 주요 기능 설명
+
+### 1. 회의 등록 및 관리
+- 직관적인 폼을 통한 회의 정보 입력
+- 달력과 시간 선택기를 통한 편리한 일정 설정
+- Webex 정보 연동으로 온라인 회의 지원
+
+### 2. 안건별 음성 인식
+- 음성 파일 업로드 및 저장
+- AI 기반 음성-텍스트 변환
+- 안건별 음성 스크립트 관리
+
+### 3. 실시간 회의록 작성
+- 회의 진행 중 실시간 스케치 작성
+- 최종 회의록 생성 및 편집
+- 논의 사항 및 결정 사항 체계적 정리
+
+### 4. Follow-up 추적 시스템
+- 신호등 시스템을 통한 시각적 진행 상황 표시
+- 담당자별 작업 할당 및 완료 예정일 관리
+- 상태별 필터링 및 검색 기능
+
+### 5. 파일 관리 및 배포
+- 다양한 파일 형식 지원 (PDF, Word, Excel, 음성 파일)
+- AWS S3를 통한 안전한 파일 저장
+- 회의록 PDF 생성 및 이메일 배포
 
 ## 🔧 개발 가이드
 
-### 코드 스타일
-- **TypeScript** - 엄격한 타입 체크
-- **ESLint** - 코드 품질 관리
-- **Prettier** - 코드 포맷팅
-- **컴포넌트 명명** - PascalCase 사용
+### 새로운 컴포넌트 추가
+1. `src/components/` 폴더에 컴포넌트 파일 생성
+2. TypeScript 인터페이스 정의
+3. 필요한 경우 CSS 파일 생성
+4. 메인 App.tsx에 라우팅 추가
 
-### 폴더 구조
+### 새로운 API 추가
+1. `backend/routes/` 폴더에 라우터 파일 생성
+2. `server.js`에 라우터 등록
+3. `src/services/api.ts`에 프론트엔드 API 함수 추가
+
+### 데이터베이스 스키마 변경
+1. `backend/database/schema.sql` 파일 수정
+2. 마이그레이션 스크립트 작성 (필요시)
+3. 관련 API 및 타입 정의 업데이트
+
+## 🚀 배포
+
+### Frontend 배포
+```bash
+npm run build
+# build 폴더를 웹 서버에 배포
 ```
-src/
-├── components/          # 재사용 가능한 컴포넌트
-├── pages/              # 페이지 컴포넌트
-├── hooks/              # 커스텀 훅
-├── utils/              # 유틸리티 함수
-├── types/              # TypeScript 타입 정의
-├── services/           # API 및 외부 서비스
-├── styles/             # 전역 스타일
-└── assets/             # 이미지, 폰트 등 정적 자원
+
+### Backend 배포
+```bash
+cd backend
+npm run build
+# 프로덕션 환경 변수 설정
+npm start
 ```
 
-### 테스트 전략
-- **Unit Testing** - Jest + React Testing Library
-- **Integration Testing** - 컴포넌트 간 상호작용 테스트
-- **E2E Testing** - Cypress를 활용한 전체 플로우 테스트
+### Docker 배포
+```bash
+# Frontend
+docker build -t maestro-ai-frontend .
+docker run -p 3000:3000 maestro-ai-frontend
 
-## 🚧 Risk 및 요청사항
+# Backend
+cd backend
+docker build -t maestro-ai-backend .
+docker run -p 5000:5000 maestro-ai-backend
+```
 
-### 현재 진행 중인 Risk
-- 과제 진행 중 발생한 Risk 및 요청사항은 팀 내부에서 지속적으로 모니터링하고 있습니다.
-
-### 요청사항
-- 프로젝트 진행 과정에서 발생하는 요청사항은 팀 리더를 통해 전달됩니다.
-
-## 🤝 기여 방법
+## 🤝 기여하기
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
@@ -342,27 +305,14 @@ src/
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📄 라이선스
+## 📝 라이선스
 
 이 프로젝트는 MIT 라이선스 하에 배포됩니다. 자세한 내용은 `LICENSE` 파일을 참조하세요.
 
-## 📞 문의 및 지원
+## 📞 문의
 
-- **프로젝트 관리자**: 전종근 책임
-- **팀**: AI 미팅 마스터
-- **EP ID**: jongkeun.jeon
-
-## 🙏 감사의 말
-
-이 프로젝트는 다음과 같은 오픈소스 프로젝트들의 도움을 받았습니다:
-- React
-- TypeScript
-- OpenAI Whisper
-- BERT/KoBERT
-- Flask
-- MariaDB
-- 기타 오픈소스 라이브러리들
+프로젝트에 대한 문의사항이 있으시면 이슈를 생성해 주세요.
 
 ---
 
-**AI 미팅 마스터** - AI로 더 스마트한 회의를 만들어갑니다! 🚀 
+**Maestro AI** - AI 기반 회의 관리 시스템으로 더 효율적인 회의를 만들어보세요! 🚀 

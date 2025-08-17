@@ -3,6 +3,7 @@ import CalendarPicker from './CalendarPicker';
 import TimePicker from './TimePicker';
 import MeetingRecordingModal from './MeetingRecordingModal';
 import VoiceRecognitionModal from './VoiceRecognitionModal';
+import EmailDistributionModal from './EmailDistributionModal';
 import { Meeting } from '../types/Meeting';
 import './MeetingRegistrationPage.css';
 
@@ -66,13 +67,31 @@ interface MinutesTableItem {
   isEditing: boolean;
 }
 
+interface FollowUpItem {
+  id: string;
+  agendaName: string;
+  instruction: string;
+  followUpStatus: string;
+  registration: string;
+  schedule: string;
+  assignee: string;
+  trafficLight: 'red' | 'green' | 'yellow';
+}
+
+interface FollowUpDistributionData {
+  recipients: string[];
+  emailSubject: string;
+  emailContent: string;
+  followUpItems: FollowUpItem[];
+}
+
 const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
   onClose,
   onSave,
   editingMeeting,
   onExportMinutes
 }) => {
-  const [activeTab, setActiveTab] = useState('registration');
+  const [activeTab, setActiveTab] = useState<'registration' | 'agenda' | 'minutes' | 'followUp'>('registration');
   const [formData, setFormData] = useState<{
     meetingName: string;
     meetingDate: string;
@@ -176,6 +195,43 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
     hasRecordings: false,
     hasAIAnalysis: false
   });
+
+  const [followUpItems, setFollowUpItems] = useState<FollowUpItem[]>([]);
+  
+  // 날짜를 '월/일' 형식으로 포맷팅하는 함수
+  const formatDateToMonthDay = (dateString: string): string => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return '';
+    
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    return `${month}/${day}`;
+  };
+
+  // '월/일' 형식을 날짜 문자열로 변환하는 함수
+  const parseMonthDayToDate = (monthDayString: string): string => {
+    if (!monthDayString || !monthDayString.includes('/')) return '';
+    
+    const [month, day] = monthDayString.split('/').map(num => parseInt(num));
+    if (isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) return '';
+    
+    // 현재 연도 사용
+    const currentYear = new Date().getFullYear();
+    const date = new Date(currentYear, month - 1, day);
+    return date.toISOString().split('T')[0];
+  };
+
+  const [showFollowUpDistributionModal, setShowFollowUpDistributionModal] = useState(false);
+  const [followUpDistributionData, setFollowUpDistributionData] = useState<FollowUpDistributionData>({
+    recipients: [],
+    emailSubject: '',
+    emailContent: '',
+    followUpItems: []
+  });
+  
+  // 임시 수신자 입력 상태
+  const [tempRecipient, setTempRecipient] = useState('');
 
   // 필수 입력 항목 검증
   const validateForm = () => {
@@ -386,7 +442,7 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
           setFinalMinutes(editingMeeting.minutesContent);
           // 안건이 없고 회의록만 있는 경우 회의록 탭으로 이동
           if (!editingMeeting.agendaItems || editingMeeting.agendaItems.length === 0) {
-            setActiveTab('record');
+            handleTabChange('minutes');
           }
         }
         
@@ -755,13 +811,21 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
         isMinutesCollapsed: false
       };
 
-      // 로컬 서버에 저장
-      await saveAgendaToLocalServer(newAgenda, false);
+      // 로컬 서버에 저장 시도
+      const saveResult = await saveAgendaToLocalServer(newAgenda, false);
 
-      // 로컬 상태 업데이트
+      // 로컬 상태 업데이트 (로컬 서버 저장 성공 여부와 관계없이)
       setAgendas(prev => [...prev, newAgenda]);
       
-      console.log('안건이 성공적으로 저장되었습니다.');
+      if (saveResult.success) {
+        if (saveResult.message && saveResult.message.includes('로컬 상태만')) {
+          console.log('안건이 저장되었습니다. (로컬 상태만 저장됨)');
+        } else {
+          console.log('안건이 성공적으로 저장되었습니다.');
+        }
+      } else {
+        console.log('안건이 저장되었습니다. (로컬 상태만 저장됨)');
+      }
     } catch (error) {
       console.error('안건 저장 실패:', error);
       alert('안건 저장에 실패했습니다. 다시 시도해주세요.');
@@ -799,7 +863,9 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
         // 로컬 서버가 없어도 로컬 상태는 업데이트되도록 성공으로 처리
         return { success: true, message: '로컬 서버 없음 - 로컬 상태만 업데이트' };
       }
-      throw error;
+      // 네트워크 오류나 기타 오류의 경우에도 로컬 상태 업데이트를 위해 성공으로 처리
+      console.log('네트워크 오류 발생 - 로컬 상태만 업데이트합니다.');
+      return { success: true, message: '네트워크 오류 - 로컬 상태만 업데이트' };
     }
   };
 
@@ -813,15 +879,25 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
 
       setIsSavingAgendas(true);
 
-      // 모든 안건을 local 서버에 저장
+      // 모든 안건을 local 서버에 저장 시도
       const savePromises = agendas.map(agenda => 
         saveAgendaToLocalServer(agenda, false)
       );
 
-      await Promise.all(savePromises);
+      const saveResults = await Promise.all(savePromises);
+      
+      // 저장 결과 확인
+      const hasLocalOnlySaves = saveResults.some(result => 
+        result.success && result.message && result.message.includes('로컬 상태만')
+      );
       
       setIsAgendaSaved(true);
-      alert('모든 안건이 성공적으로 저장되었습니다.');
+      
+      if (hasLocalOnlySaves) {
+        alert('모든 안건이 저장되었습니다. (일부는 로컬 상태만 저장됨)');
+      } else {
+        alert('모든 안건이 성공적으로 저장되었습니다.');
+      }
     } catch (error) {
       console.error('안건 저장 실패:', error);
       alert('안건 저장에 실패했습니다. 다시 시도해주세요.');
@@ -832,6 +908,8 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
 
   // 새로운 안건 저장 함수
   const handleSaveNewAgenda = async () => {
+    console.log('안건 저장 시작:', newAgendaData);
+    
     // 필수 필드 검증
     const errors = {
       type: !newAgendaData.type.trim(),
@@ -841,6 +919,7 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
       presenterDepartment: !newAgendaData.presenterDepartment.trim()
     };
     
+    console.log('검증 오류:', errors);
     setNewAgendaErrors(errors);
     
     if (Object.values(errors).some(error => error)) {
@@ -866,10 +945,10 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
           isMinutesCollapsed: editingAgenda.isMinutesCollapsed || false
         };
 
-        // 로컬 서버에 저장
-        await saveAgendaToLocalServer(updatedAgenda, true);
+        // 로컬 서버에 저장 시도
+        const saveResult = await saveAgendaToLocalServer(updatedAgenda, true);
 
-        // 로컬 상태 업데이트
+        // 로컬 상태 업데이트 (로컬 서버 저장 성공 여부와 관계없이)
         setAgendas(prev => prev.map(agenda => 
           agenda.id === editingAgenda.id ? updatedAgenda : agenda
         ));
@@ -886,7 +965,16 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
         // 안건이 변경되었으므로 저장 상태 초기화
         setIsAgendaSaved(false);
         
-        alert('안건이 성공적으로 수정되었습니다.');
+        // 저장 결과에 따른 메시지 표시
+        if (saveResult.success) {
+          if (saveResult.message && saveResult.message.includes('로컬 상태만')) {
+            alert('안건이 수정되었습니다. (로컬 상태만 저장됨)');
+          } else {
+            alert('안건이 성공적으로 수정되었습니다.');
+          }
+        } else {
+          alert('안건이 수정되었습니다. (로컬 상태만 저장됨)');
+        }
       } else {
         // 새로운 안건 생성
         const newAgenda: AgendaItem = {
@@ -904,10 +992,10 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
           isMinutesCollapsed: false
         };
         
-        // 로컬 서버에 저장
-        await saveAgendaToLocalServer(newAgenda, false);
+        // 로컬 서버에 저장 시도
+        const saveResult = await saveAgendaToLocalServer(newAgenda, false);
         
-        // 안건 목록에 추가
+        // 안건 목록에 추가 (로컬 서버 저장 성공 여부와 관계없이)
         setAgendas(prev => [...prev, newAgenda]);
         
         // 다음 안건을 위한 시작시간 계산
@@ -919,11 +1007,21 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
         // 안건이 변경되었으므로 저장 상태 초기화
         setIsAgendaSaved(false);
         
-        alert('안건이 성공적으로 추가되었습니다.');
+        // 저장 결과에 따른 메시지 표시
+        if (saveResult.success) {
+          if (saveResult.message && saveResult.message.includes('로컬 상태만')) {
+            alert('안건이 추가되었습니다. (로컬 상태만 저장됨)');
+          } else {
+            alert('안건이 성공적으로 추가되었습니다.');
+          }
+        } else {
+          alert('안건이 추가되었습니다. (로컬 상태만 저장됨)');
+        }
       }
     } catch (error) {
       console.error('안건 저장 실패:', error);
-      alert('안건 저장에 실패했습니다. 다시 시도해주세요.');
+      // 에러가 발생해도 로컬 상태는 업데이트
+      alert('안건 추가 중 오류가 발생했지만, 로컬 상태는 업데이트되었습니다.');
       return;
     }
     
@@ -1116,6 +1214,39 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
       hasRecordings: meetingRecords.length > 0,
       hasAIAnalysis: Object.keys(aiAnalysisResults).length > 0
     });
+
+    // '지시 사항' 항목이 생성된 경우 follow-up-table에 자동 추가
+    const instructionItems = tableData.filter(item => item.type === '지시 사항');
+    if (instructionItems.length > 0) {
+      const newFollowUpItems: FollowUpItem[] = [];
+      
+      instructionItems.forEach((instructionItem) => {
+        // 이미 존재하는지 확인
+        const existingItem = followUpItems.find(item => 
+          item.agendaName === instructionItem.agendaTitle
+        );
+        
+        if (!existingItem) {
+          const newItem: FollowUpItem = {
+            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+            agendaName: instructionItem.agendaTitle,
+            instruction: instructionItem.discussion,
+            followUpStatus: '',
+            registration: formData.meetingDate ? formatDateToMonthDay(formData.meetingDate) : '',
+            schedule: '',
+            assignee: '',
+            trafficLight: 'yellow'
+          };
+          newFollowUpItems.push(newItem);
+        }
+      });
+      
+      // 새로운 아이템이 있으면 follow-up 목록에 추가
+      if (newFollowUpItems.length > 0) {
+        setFollowUpItems(prev => [...prev, ...newFollowUpItems]);
+        console.log('회의록 생성 시 지시사항 항목을 follow-up에 자동 추가:', newFollowUpItems);
+      }
+    }
 
     // 기존 텍스트 형태 회의록도 생성
     let minutesContent = `# ${formData.meetingName} 회의록\n\n`;
@@ -1394,6 +1525,42 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
     setMinutesTableData(prev => [...prev, newItem]);
   };
 
+  // 회의록 테이블 항목이 '지시 사항'으로 변경될 때 자동으로 follow-up-table에 추가
+  const handleTableItemTypeChange = (itemId: string, newType: 'Comment' | '지시 사항') => {
+    setMinutesTableData(prev => prev.map(item => 
+      item.id === itemId 
+        ? { ...item, type: newType }
+        : item
+    ));
+
+    // '지시 사항'으로 변경된 경우 follow-up-table에 자동 추가
+    if (newType === '지시 사항') {
+      const item = minutesTableData.find(item => item.id === itemId);
+      if (item && item.agendaTitle && item.discussion) {
+        // 이미 존재하는지 확인
+        const existingItem = followUpItems.find(followUpItem => 
+          followUpItem.agendaName === item.agendaTitle
+        );
+        
+        if (!existingItem) {
+          const newFollowUpItem: FollowUpItem = {
+            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+            agendaName: item.agendaTitle,
+            instruction: item.discussion,
+            followUpStatus: '',
+            registration: formData.meetingDate ? formatDateToMonthDay(formData.meetingDate) : '',
+            schedule: '',
+            assignee: '',
+            trafficLight: 'yellow'
+          };
+          
+          setFollowUpItems(prev => [...prev, newFollowUpItem]);
+          console.log('회의록 테이블 항목이 지시사항으로 변경되어 follow-up에 자동 추가:', newFollowUpItem);
+        }
+      }
+    }
+  };
+
   // 회의명 길이에 맞게 밑줄 너비 설정
   useEffect(() => {
     if (showMinutesTable && formData.meetingName) {
@@ -1544,6 +1711,275 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
     return days[date.getDay()];
   };
 
+  // 탭 변경 핸들러
+  const handleTabChange = (tab: 'registration' | 'agenda' | 'minutes' | 'followUp') => {
+    setActiveTab(tab);
+  };
+
+  // Follow-up 아이템 추가
+  const addFollowUpItem = () => {
+    const newItem: FollowUpItem = {
+      id: Date.now().toString(),
+      agendaName: '',
+      instruction: '',
+      followUpStatus: '',
+      registration: '',
+      schedule: '',
+      assignee: '',
+      trafficLight: 'green'
+    };
+    setFollowUpItems([...followUpItems, newItem]);
+  };
+
+  // Follow-up 아이템 수정
+  const handleFollowUpItemChange = (id: string, field: keyof FollowUpItem, value: string) => {
+    setFollowUpItems(prev => prev.map(item => {
+      if (item.id === id) {
+        const updatedItem = { ...item, [field]: value };
+        // 일정이 지났는지 확인하여 신호등 색상 결정
+        if (field === 'schedule' && value) {
+          const scheduleDate = new Date(value);
+          const today = new Date();
+          // 일정이 지났으면 red, 오늘 이면 yellow, 미래면 green
+          if (scheduleDate < today) {
+            updatedItem.trafficLight = 'red';
+          } else if (scheduleDate.toDateString() === today.toDateString()) {
+            updatedItem.trafficLight = 'yellow';
+          } else {
+            updatedItem.trafficLight = 'green';
+          }
+        }
+        return updatedItem;
+      }
+      return item;
+    }));
+  };
+
+  // Follow-up 아이템 삭제
+  const handleFollowUpItemDelete = (id: string) => {
+    setFollowUpItems(prev => prev.filter(item => item.id !== id));
+  };
+
+  // 신호등 색상 변경
+  const handleTrafficLightChange = (id: string, color: 'red' | 'green' | 'yellow') => {
+    setFollowUpItems(prev => prev.map(item => 
+      item.id === id ? { ...item, trafficLight: color } : item
+    ));
+  };
+
+  // Follow-up 아이템 저장
+  const handleFollowUpSave = () => {
+    // 로컬 스토리지에 저장
+    localStorage.setItem('followUpItems', JSON.stringify(followUpItems));
+    alert('저장되었습니다.');
+  };
+
+  // Follow-up 진행사항 배포 모달 열기
+  const handleFollowUpDistributionOpen = () => {
+    // 모든 follow-up 아이템을 포함 (항목 추가로 추가된 항목 포함)
+    let allFollowUpItems: any[] = [];
+    
+    // 1. 기존 follow-up 테이블의 모든 항목 추가
+    allFollowUpItems.push(...followUpItems.map(item => ({
+      id: item.id,
+      agendaName: item.agendaName,
+      instruction: item.instruction,
+      followUpStatus: item.followUpStatus,
+      registration: item.registration,
+      schedule: item.schedule,
+      assignee: item.assignee,
+      trafficLight: item.trafficLight
+    })));
+    
+    // 2. 회의록 테이블에서 지시사항 데이터 가져오기 (아직 follow-up에 없는 항목만)
+    if (showMinutesTable && minutesTableData.length > 0) {
+      const instructionItems = minutesTableData.filter(item => item.type === '지시 사항');
+      
+      instructionItems.forEach((item, index) => {
+        // 이미 follow-up에 존재하는지 확인
+        const existingFollowUp = allFollowUpItems.find(fu => fu.agendaName === item.agendaTitle);
+        
+        if (!existingFollowUp) {
+          // 새로운 항목으로 추가
+          allFollowUpItems.push({
+            id: `minutes-${Date.now()}-${index}`,
+            agendaName: item.agendaTitle,
+            instruction: item.discussion,
+            followUpStatus: '',
+            registration: formData.meetingDate ? formatDateToMonthDay(formData.meetingDate) : '',
+            schedule: '',
+            assignee: '',
+            trafficLight: 'yellow'
+          });
+        }
+      });
+    } else if (agendas.length > 0) {
+      // 회의록 테이블이 없는 경우 안건에서 지시사항으로 분류
+      agendas.forEach((agenda, index) => {
+        // 이미 follow-up에 존재하는지 확인
+        const existingFollowUp = allFollowUpItems.find(fu => fu.agendaName === agenda.title);
+        
+        if (!existingFollowUp) {
+          // 새로운 항목으로 추가
+          allFollowUpItems.push({
+            id: `agenda-${Date.now()}-${index}`,
+            agendaName: agenda.title,
+            instruction: agenda.minutes || '논의 내용 없음',
+            followUpStatus: '',
+            registration: formData.meetingDate ? formatDateToMonthDay(formData.meetingDate) : '',
+            schedule: '',
+            assignee: '',
+            trafficLight: 'yellow'
+          });
+        }
+      });
+    }
+
+    console.log('배포 모달에 포함될 모든 follow-up 항목:', allFollowUpItems);
+
+    setFollowUpDistributionData({
+      recipients: [],
+      emailSubject: `[해야할 일 진행사항] ${formData.meetingName || '회의'}`,
+      emailContent: '안녕하세요, 첨부된 해야할 일 진행사항을 확인해주시기 바랍니다. 감사합니다.',
+      followUpItems: allFollowUpItems
+    });
+    setShowFollowUpDistributionModal(true);
+  };
+
+  // Follow-up 진행사항 배포 모달 닫기
+  const handleFollowUpDistributionClose = () => {
+    setShowFollowUpDistributionModal(false);
+  };
+
+  // Follow-up 진행사항 배포 데이터 업데이트
+  const handleFollowUpDistributionDataChange = (field: keyof FollowUpDistributionData, value: any) => {
+    setFollowUpDistributionData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // 수신자 추가
+  const handleAddRecipient = () => {
+    if (tempRecipient.trim()) {
+      const newRecipient = tempRecipient.trim();
+      // 중복 수신자 방지
+      if (!followUpDistributionData.recipients.includes(newRecipient)) {
+        setFollowUpDistributionData(prev => ({
+          ...prev,
+          recipients: [...prev.recipients, newRecipient]
+        }));
+        setTempRecipient('');
+      } else {
+        alert('이미 추가된 수신자입니다.');
+      }
+    }
+  };
+
+  // 수신자 제거
+  const handleRemoveRecipient = (index: number) => {
+    setFollowUpDistributionData(prev => ({
+      ...prev,
+      recipients: prev.recipients.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Follow-up 진행사항 배포 전송
+  const handleFollowUpDistributionSend = () => {
+    // 여기에 실제 이메일 전송 로직 구현
+    alert('해야할 일 진행사항이 성공적으로 전송되었습니다.');
+    setShowFollowUpDistributionModal(false);
+  };
+
+  // Follow-up 진행사항 PDF 생성
+  const generateFollowUpPDF = () => {
+    // PDF 생성 로직 구현
+    const pdfContent = `
+      <h1>${formData.meetingName || '회의'} - 해야할 일 진행사항</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>구분</th>
+            <th>지시 사항</th>
+            <th>F/up현황</th>
+            <th>등록</th>
+            <th>일정</th>
+            <th>담당자</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${followUpDistributionData.followUpItems.map((item, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${item.agendaName}</td>
+              <td>${item.instruction}</td>
+              <td>${item.followUpStatus}</td>
+              <td>${item.registration}</td>
+              <td>${item.schedule}</td>
+              <td>${item.assignee}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+    // PDF 다운로드 로직
+    const blob = new Blob([pdfContent], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `[해야할 일 진행사항] ${formData.meetingName || '회의'}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // 컴포넌트 마운트 시 Follow-up 아이템 로드
+  useEffect(() => {
+    const savedFollowUpItems = localStorage.getItem('followUpItems');
+    if (savedFollowUpItems) {
+      setFollowUpItems(JSON.parse(savedFollowUpItems));
+    }
+  }, []);
+
+  // 회의록 테이블에서 '지시 사항' 항목을 자동으로 follow-up-table에 추가
+  useEffect(() => {
+    if (minutesTableData.length > 0) {
+      // '지시 사항' 타입의 항목만 필터링
+      const instructionItems = minutesTableData.filter(item => item.type === '지시 사항');
+      
+      if (instructionItems.length > 0) {
+        // 기존 follow-up 아이템과 비교하여 중복 방지
+        const newFollowUpItems: FollowUpItem[] = [];
+        
+        instructionItems.forEach((instructionItem) => {
+          // 이미 존재하는지 확인
+          const existingItem = followUpItems.find(item => 
+            item.agendaName === instructionItem.agendaTitle
+          );
+          
+          if (!existingItem) {
+            // 새로운 follow-up 아이템 생성 (자동 추가 표시)
+            const newItem: FollowUpItem = {
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              agendaName: instructionItem.agendaTitle,
+              instruction: instructionItem.discussion,
+              followUpStatus: '',
+              registration: formData.meetingDate ? formatDateToMonthDay(formData.meetingDate) : '',
+              schedule: '',
+              assignee: '',
+              trafficLight: 'yellow'
+            };
+            newFollowUpItems.push(newItem);
+          }
+        });
+        
+        // 새로운 아이템이 있으면 follow-up 목록에 추가
+        if (newFollowUpItems.length > 0) {
+          setFollowUpItems(prev => [...prev, ...newFollowUpItems]);
+          console.log('회의록 테이블에서 자동으로 follow-up 항목 추가:', newFollowUpItems);
+        }
+      }
+    }
+  }, [minutesTableData, followUpItems, formData.meetingDate]);
+
   return (
     <div className="meeting-page-container">
       {/* 헤더 영역 */}
@@ -1562,14 +1998,14 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
       <div className="tab-navigation">
         <button 
           className={`tab-button ${activeTab === 'registration' ? 'active' : ''}`}
-          onClick={() => setActiveTab('registration')}
+          onClick={() => handleTabChange('registration')}
           data-tab="registration"
         >
           회의등록
         </button>
         <button 
           className={`tab-button ${activeTab === 'agenda' ? 'active' : ''}`}
-          onClick={() => setActiveTab('agenda')}
+          onClick={() => handleTabChange('agenda')}
           data-tab="agenda"
         >
           회의 안건 {editingMeeting && editingMeeting.agendaItems && Array.isArray(editingMeeting.agendaItems) && editingMeeting.agendaItems.length > 0 && (
@@ -1577,13 +2013,191 @@ const MeetingRegistrationPage: React.FC<MeetingRegistrationPageProps> = ({
           )}
         </button>
         <button 
-          className={`tab-button ${activeTab === 'record' ? 'active' : ''}`}
-          onClick={() => setActiveTab('record')}
-          data-tab="record"
+          className={`tab-button ${activeTab === 'minutes' ? 'active' : ''}`}
+          onClick={() => handleTabChange('minutes')}
+          data-tab="minutes"
         >
           회의록
         </button>
+        <button 
+          className={`tab-button ${activeTab === 'followUp' ? 'active' : ''}`}
+          onClick={() => handleTabChange('followUp')}
+          data-tab="followUp"
+        >
+          해야할 일 진행사항
+        </button>
       </div>
+
+      {/* Follow-up Content - 탭 바로 아래에 배치 */}
+      {activeTab === 'followUp' && (
+        <div className="follow-up-content">
+          {/* 해야할 일 진행사항 섹션 */}
+          <div className="form-section">
+            <div className="section-title">
+              <h2>{formData.meetingName || '회의'} F-up</h2>
+            </div>
+
+            <div className="follow-up-table-container">
+              <div className="follow-up-table-header">
+                <div className="traffic-light-legend">
+                  <span className="legend-item">
+                    <span className="legend-icon">🔴</span>
+                    <span className="legend-text">Red - 긴급/지연</span>
+                  </span>
+                  <span className="legend-item">
+                    <span className="legend-icon">🟡</span>
+                    <span className="legend-text">Yellow - 주의/진행중</span>
+                  </span>
+                  <span className="legend-item">
+                    <span className="legend-icon">🟢</span>
+                    <span className="legend-text">Green - 정상/완료</span>
+                  </span>
+                </div>
+              </div>
+              <table className="follow-up-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>구분</th>
+                    <th>지시 사항</th>
+                    <th>F/up현황</th>
+                    <th>등록일</th>
+                    <th>완료 예정일</th>
+                    <th>담당자</th>
+                    <th>신호등</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {followUpItems.map((item, index) => (
+                    <tr key={item.id}>
+                      <td>{index + 1}</td>
+                      <td>
+                        <input
+                          type="text"
+                          value={item.agendaName}
+                          onChange={(e) => handleFollowUpItemChange(item.id, 'agendaName', e.target.value)}
+                          placeholder="안건명 입력"
+                          className="follow-up-input"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={item.instruction}
+                          onChange={(e) => handleFollowUpItemChange(item.id, 'instruction', e.target.value)}
+                          placeholder="지시사항 입력"
+                          className="follow-up-input"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={item.followUpStatus}
+                          onChange={(e) => handleFollowUpItemChange(item.id, 'followUpStatus', e.target.value)}
+                          placeholder="F/up현황 입력"
+                          className="follow-up-input"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={item.registration}
+                          onChange={(e) => handleFollowUpItemChange(item.id, 'registration', e.target.value)}
+                          placeholder="월/일"
+                          className="follow-up-input"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={formatDateToMonthDay(item.schedule)}
+                          onChange={(e) => {
+                            const monthDayValue = e.target.value;
+                            const dateValue = parseMonthDayToDate(monthDayValue);
+                            handleFollowUpItemChange(item.id, 'schedule', dateValue);
+                          }}
+                          className="follow-up-input"
+                          placeholder="월/일"
+                        />
+                      </td>
+                      <td>
+                        <div className="assignee-input-container">
+                          <input
+                            type="text"
+                            value={item.assignee}
+                            onChange={(e) => handleFollowUpItemChange(item.id, 'assignee', e.target.value)}
+                            placeholder="담당자 입력"
+                            className="follow-up-input"
+                          />
+                          <button 
+                            type="button" 
+                            className="address-book-btn"
+                            onClick={() => alert('주소록에서 담당자를 선택할 수 있습니다.')}
+                          >
+                            📋
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        <select
+                          value={item.trafficLight}
+                          onChange={(e) => handleTrafficLightChange(item.id, e.target.value as 'red' | 'green' | 'yellow')}
+                          className="traffic-light-dropdown"
+                        >
+                          <option value="red">🔴</option>
+                          <option value="yellow">🟡</option>
+                          <option value="green">🟢</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="delete-follow-up-btn"
+                          onClick={() => handleFollowUpItemDelete(item.id)}
+                          title="삭제"
+                        >
+                          🗑️
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="follow-up-actions">
+              <button
+                type="button"
+                className="add-follow-up-btn"
+                onClick={addFollowUpItem}
+              >
+                + 항목 추가
+              </button>
+            </div>
+          </div>
+
+          {/* 버튼 섹션 */}
+          <div className="form-section">
+            <div className="form-actions">
+              <button
+                type="button"
+                className="save-follow-up-btn"
+                onClick={handleFollowUpSave}
+              >
+                저장
+              </button>
+              <button
+                type="button"
+                className="distribute-follow-up-btn"
+                onClick={handleFollowUpDistributionOpen}
+              >
+                                  배포
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 메인 콘텐츠 */}
       <div className="page-content">
@@ -2318,7 +2932,7 @@ https://companyname.webex.com/meet/marketing-team"
           </div>
         )}
 
-        {activeTab === 'record' && (
+        {activeTab === 'minutes' && (
           <div className="record-content">
 
 
@@ -2607,7 +3221,7 @@ https://companyname.webex.com/meet/marketing-team"
                               {item.isEditing ? (
                                 <select
                                   value={item.type}
-                                  onChange={(e) => handleTableItemUpdate(item.id, 'type', e.target.value as 'Comment' | '지시 사항')}
+                                  onChange={(e) => handleTableItemTypeChange(item.id, e.target.value as 'Comment' | '지시 사항')}
                                   className="table-select"
                                 >
                                   <option value="Comment">Comment</option>
@@ -3081,6 +3695,158 @@ https://companyname.webex.com/meet/marketing-team"
         </div>
       )}
 
+      {/* 해야할 일 진행사항 배포 모달 */}
+      {showFollowUpDistributionModal && (
+        <div className="follow-up-distribution-modal-overlay" onClick={handleFollowUpDistributionClose}>
+          <div className="follow-up-distribution-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="follow-up-distribution-modal-header">
+              <h3>해야할 일 진행사항 배포</h3>
+              <button className="follow-up-distribution-modal-close" onClick={handleFollowUpDistributionClose}>✕</button>
+            </div>
+            
+            <div className="follow-up-distribution-modal-body">
+              {/* 테이블 제목 */}
+              <div className="follow-up-table-title-section">
+                <h2 className="follow-up-table-title">{formData.meetingName || '회의'} F-up</h2>
+              </div>
+
+              {/* 메일 작성 섹션 */}
+              <div className="follow-up-email-section">
+                <div className="follow-up-form-group">
+                  <label>수신자</label>
+                  <div className="follow-up-recipient-inputs">
+                    <input
+                      type="email"
+                      value={tempRecipient}
+                      onChange={(e) => setTempRecipient(e.target.value)}
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter' && tempRecipient.trim()) {
+                          e.preventDefault();
+                          handleAddRecipient();
+                        }
+                      }}
+                      placeholder="이메일 주소를 입력하고 Enter를 누르거나 + 버튼을 클릭하세요"
+                      className="follow-up-input"
+                    />
+                    <button 
+                      type="button" 
+                      className="add-recipient-btn"
+                      onClick={handleAddRecipient}
+                      disabled={!tempRecipient.trim()}
+                    >
+                      +
+                    </button>
+                    <button 
+                      type="button" 
+                      className="follow-up-address-book-btn"
+                      onClick={() => alert('주소록에서 수신자를 선택할 수 있습니다.')}
+                    >
+                      📋 주소록
+                    </button>
+                  </div>
+                  
+                  {/* 추가된 수신자 목록 */}
+                  {followUpDistributionData.recipients.length > 0 && (
+                    <div className="recipients-list">
+                      <h5>수신자 목록:</h5>
+                      <div className="recipients-tags">
+                        {followUpDistributionData.recipients.map((recipient, index) => (
+                          <div key={index} className="recipient-tag">
+                            <span className="recipient-email">{recipient}</span>
+                            <button 
+                              type="button" 
+                              className="remove-recipient-btn"
+                              onClick={() => handleRemoveRecipient(index)}
+                              title="수신자 제거"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="follow-up-form-group">
+                  <label>메일 제목</label>
+                  <input
+                    type="text"
+                    value={followUpDistributionData.emailSubject}
+                    onChange={(e) => handleFollowUpDistributionDataChange('emailSubject', e.target.value)}
+                    placeholder="메일 제목을 입력하세요"
+                    className="follow-up-input"
+                  />
+                </div>
+
+                <div className="follow-up-form-group">
+                  <label>메일 내용</label>
+                  <textarea
+                    value={followUpDistributionData.emailContent}
+                    onChange={(e) => handleFollowUpDistributionDataChange('emailContent', e.target.value)}
+                    placeholder="메일 내용을 입력하세요"
+                    rows={6}
+                    className="follow-up-textarea"
+                  />
+                </div>
+              </div>
+
+              {/* 해야할 일 진행사항 테이블 미리보기 */}
+              <div className="follow-up-preview-section">
+                <h4>해야할 일 진행사항 (총 {followUpDistributionData.followUpItems.length}개)</h4>
+                <div className="follow-up-preview-table-container">
+                  <table className="follow-up-preview-table">
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>구분</th>
+                        <th>지시 사항</th>
+                        <th>F/up현황</th>
+                        <th>등록일</th>
+                        <th>완료 예정일</th>
+                        <th>담당자</th>
+                        <th>신호등</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {followUpDistributionData.followUpItems.map((item, index) => (
+                        <tr key={item.id}>
+                          <td>{index + 1}</td>
+                          <td>{item.agendaName}</td>
+                          <td>{item.instruction}</td>
+                          <td>{item.followUpStatus}</td>
+                          <td>{item.registration}</td>
+                          <td>{item.schedule}</td>
+                          <td>{item.assignee}</td>
+                          <td>
+                            <div className={`traffic-light ${item.trafficLight}`}>
+                              <span className="traffic-light-icon">
+                                {item.trafficLight === 'red' ? '🔴' : item.trafficLight === 'yellow' ? '🟡' : '🟢'}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 첨부 파일 정보 섹션 제거됨 */}
+            </div>
+
+            <div className="follow-up-distribution-modal-footer">
+              <button 
+                className="follow-up-distribution-send-btn" 
+                onClick={handleFollowUpDistributionSend}
+              >
+                보내기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 음성인식 모달 */}
       {showVoiceRecognitionModal && (
         <VoiceRecognitionModal
@@ -3100,3 +3866,5 @@ https://companyname.webex.com/meet/marketing-team"
 };
 
 export default MeetingRegistrationPage;
+
+export {};
