@@ -166,13 +166,14 @@ const EmailDistributionModal: React.FC<EmailDistributionModalProps> = ({
       onComplete(meeting.id);
     }
     
-    // 미리보기 모달만 닫기
+    // 미리보기 모달과 메인 모달 모두 닫기
     setShowPreviewModal(false);
     
     // 성공 메시지 표시
     alert('회의록이 성공적으로 배포되었습니다.');
     
-    // 메인 모달은 열린 상태로 유지 (onClose() 호출 제거)
+    // 메인 모달 닫기
+    onClose();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

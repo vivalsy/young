@@ -18,6 +18,8 @@ export const meetings: Meeting[] = [
     status: 'scheduled',
     minutesStatus: 'write',
     hasLiveRecording: true,
+    meetingHost: '본부장',
+    meetingCategory: '경영/전략',
     agendaItems: [
       {
         id: '1',
@@ -83,6 +85,8 @@ export const meetings: Meeting[] = [
     status: 'in-progress',
     minutesStatus: 'write',
     hasLiveRecording: true,
+    meetingHost: '사업부장',
+    meetingCategory: '운영/효율성',
     agendaItems: [
       {
         id: '1',
@@ -133,6 +137,8 @@ export const meetings: Meeting[] = [
     status: 'completed',
     minutesStatus: 'view',
     hasLiveRecording: false,
+    meetingHost: '연구소장',
+    meetingCategory: '기술/개발',
     agendaItems: [
       {
         id: '1',
@@ -183,6 +189,8 @@ export const meetings: Meeting[] = [
     status: 'completed',
     minutesStatus: 'view',
     hasLiveRecording: true,
+    meetingHost: '지주사',
+    meetingCategory: '경영/전략',
     agendaItems: [
       {
         id: '1',
@@ -235,6 +243,8 @@ export const meetings: Meeting[] = [
     minutesFile: '신입사원_오리엔테이션_20250225.pdf',
     hasLiveRecording: false,
     emailDistributed: true,
+    meetingHost: '사업담당',
+    meetingCategory: '운영/효율성',
     agendaItems: [
       {
         id: '1',
@@ -288,6 +298,8 @@ export const meetings: Meeting[] = [
     minutesFile: '제품개발_브레인스토밍_20250220.pdf',
     hasLiveRecording: true,
     emailDistributed: false,
+    meetingHost: '사업부장',
+    meetingCategory: '제품/사업',
     agendaItems: [
       {
         id: '1',
@@ -340,6 +352,8 @@ export const meetings: Meeting[] = [
     minutesFile: '고객만족도_분석_20250218.pdf',
     hasLiveRecording: false,
     emailDistributed: true,
+    meetingHost: '사업담당',
+    meetingCategory: '교류/협력',
     agendaItems: [
       {
         id: '1',
@@ -392,6 +406,8 @@ export const meetings: Meeting[] = [
     minutesFile: '월간_부서장회의_20250215.pdf',
     hasLiveRecording: true,
     emailDistributed: true,
+    meetingHost: '지주사',
+    meetingCategory: '경영/전략',
     agendaItems: [
       {
         id: '1',
@@ -495,6 +511,8 @@ export const meetings: Meeting[] = [
     minutesFile: '재택근무_정책검토_20250210.pdf',
     hasLiveRecording: false,
     emailDistributed: false,
+    meetingHost: '사업담당',
+    meetingCategory: '운영/효율성',
     agendaItems: [
       {
         id: '1',

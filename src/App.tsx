@@ -152,6 +152,8 @@ const App: React.FC = () => {
       minutesContent: meeting.minutesContent,
       minutesFile: meeting.minutesFile,
       minutesStatus: meeting.minutesStatus,
+      meetingHost: meeting.meetingHost || '',
+      meetingCategory: meeting.meetingCategory || '',
       hasModifications: meeting.hasModifications,
       modifiedFields: meeting.modifiedFields || [],
       lastModifiedAt: meeting.lastModifiedAt,
@@ -206,7 +208,9 @@ const App: React.FC = () => {
           meetingPassword: meetingData.webexPassword || ''
         } : undefined,
         status: 'scheduled',
-        agendas: meetingData.agendas || []
+        agendas: meetingData.agendas || [],
+        meetingHost: meetingData.meetingHost || '',
+        meetingCategory: meetingData.meetingCategory || ''
       };
 
       let savedMeeting;
@@ -253,6 +257,16 @@ const App: React.FC = () => {
           // 안건 비교
           if (JSON.stringify(originalData.agendaItems) !== JSON.stringify(meetingData.agendas || [])) {
             modifiedFields.push('안건');
+          }
+          
+          // 회의체 주관 비교
+          if (originalData.meetingHost !== meetingData.meetingHost) {
+            modifiedFields.push('회의체 주관');
+          }
+          
+          // 회의체 분류 비교
+          if (originalData.meetingCategory !== meetingData.meetingCategory) {
+            modifiedFields.push('회의체 분류');
           }
           
           hasModifications = modifiedFields.length > 0;
@@ -328,6 +342,9 @@ const App: React.FC = () => {
             // 둘 다 없는 경우 빈 배열
             return [];
           })(),
+          // 회의체 정보 추가
+          meetingHost: meetingData.meetingHost || '',
+          meetingCategory: meetingData.meetingCategory || '',
           // 수정사항 추적 정보 업데이트
           hasModifications,
           modifiedFields,
@@ -386,6 +403,8 @@ const App: React.FC = () => {
           } : undefined,
           status: 'scheduled',
           minutesStatus: 'write',
+          meetingHost: meetingData.meetingHost || '',
+          meetingCategory: meetingData.meetingCategory || '',
           agendaItems: meetingData.agendas ? meetingData.agendas.map((agenda: any) => ({
             id: agenda.id,
             type: agenda.type,
@@ -604,7 +623,9 @@ const App: React.FC = () => {
       organizer: meeting.organizer,
       attendees: meeting.attendees,
       agendaItems: meeting.agendaItems || [],
-      participants: meeting.attendees // 참석자 정보도 포함
+      participants: meeting.attendees, // 참석자 정보도 포함
+      meetingHost: meeting.meetingHost || '',
+      meetingCategory: meeting.meetingCategory || ''
     };
     
     setOriginalMeetingData(originalData);
@@ -783,6 +804,7 @@ const App: React.FC = () => {
         onSave={handlePageSave}
         editingMeeting={editingMeeting}
         onExportMinutes={handleExportMinutes}
+        existingMeetings={meetings}
       />
     );
   }
@@ -826,6 +848,22 @@ const App: React.FC = () => {
           onClose={handleEmailModalClose}
           onComplete={(meetingId) => {
             console.log('이메일 배포 완료:', meetingId);
+            
+            // 배포 완료 상태로 회의 정보 업데이트
+            setMeetings(prev => prev.map(m => 
+              m.id === meetingId 
+                ? { ...m, emailDistributed: true }
+                : m
+            ));
+            
+            // 로컬 스토리지에 업데이트된 데이터 저장
+            const updatedMeetings = meetings.map(m => 
+              m.id === meetingId 
+                ? { ...m, emailDistributed: true }
+                : m
+            );
+            localStorage.setItem('maestro_ai_meetings', JSON.stringify(updatedMeetings));
+            
             handleEmailModalClose();
           }}
         />

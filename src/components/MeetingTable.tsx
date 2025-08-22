@@ -116,6 +116,7 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
         <thead>
           <tr>
             <th>회의명</th>
+            <th>회의체 분류</th>
             <th>회의 일정</th>
             <th>회의 장소</th>
             <th>작성자</th>
@@ -131,7 +132,7 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
         <tbody>
           {meetings.length === 0 ? (
             <tr>
-              <td colSpan={11} className="empty-table">
+              <td colSpan={12} className="empty-table">
                 <div className="empty-state">
                   <i className="fas fa-calendar-times"></i>
                   <h3>등록된 회의가 없습니다</h3>
@@ -152,6 +153,25 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
                         {meeting.name}
                       </span>
                     </div>
+                  </td>
+                  <td className="meeting-category">
+                    {meeting.meetingHost && meeting.meetingCategory ? (
+                      <span className="category-info">
+                        [{meeting.meetingHost}] ({meeting.meetingCategory})
+                      </span>
+                    ) : meeting.meetingHost ? (
+                      <span className="category-info">
+                        [{meeting.meetingHost}]
+                      </span>
+                    ) : meeting.meetingCategory ? (
+                      <span className="category-info">
+                        ({meeting.meetingCategory})
+                      </span>
+                    ) : (
+                      <span className="category-info empty">
+                        -
+                      </span>
+                    )}
                   </td>
                   <td className="meeting-datetime">
                     <div className="datetime-info">
@@ -224,7 +244,7 @@ const MeetingTable: React.FC<MeetingTableProps> = ({
                         disabled={meeting.emailDistributed}
                       >
                         <i className={`fas ${meeting.emailDistributed ? 'fa-check' : 'fa-envelope'}`}></i>
-                        <span>{meeting.emailDistributed ? '배포완료' : '배포'}</span>
+                        <span>{meeting.emailDistributed ? '배포 완료' : '배포'}</span>
                       </button>
                     ) : (
                       <div className="no-distribute">

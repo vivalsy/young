@@ -27,6 +27,10 @@ export interface Meeting {
   minutesFile?: string; // 회의록 파일명 (PDF)
   emailDistributed?: boolean; // 이메일 배포 완료 여부
   
+  // 회의체 정보
+  meetingHost?: string; // 회의체 주관
+  meetingCategory?: string; // 회의체 분류
+  
   // 수정사항 추적을 위한 필드들
   hasModifications?: boolean; // 수정사항 존재 여부
   lastModifiedAt?: Date; // 마지막 수정 시간
@@ -60,4 +64,6 @@ export interface MeetingFormData {
   };
   attendees: string[];
   webexUrl?: string;
+  meetingHost?: string; // 회의체 주관
+  meetingCategory?: string; // 회의체 분류
 } 
